@@ -1,0 +1,1 @@
+{ "extends": "../tsconfig.base.json", "compilerOptions": { "types": ["vite/client", "google.maps", "node", "@testing-library/jest-dom"] }, "include": ["src", "vite.config.ts"] }
