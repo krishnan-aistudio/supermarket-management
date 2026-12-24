@@ -1,6 +1,8 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /build
 COPY pom.xml .
+# Tells Maven to try again when the download server has a short problem.
+COPY .mvn .mvn
 RUN mvn -B -q dependency:go-offline
 COPY src ./src
 # Tests need Docker, so they run in CI before this image is built.
