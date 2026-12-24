@@ -189,6 +189,7 @@ erDiagram
         numeric cess_rate
         boolean track_expiry
         varchar status
+        varchar food_type
     }
     product_variants {
         uuid id PK

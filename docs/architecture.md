@@ -36,7 +36,7 @@ holds the customer's WebSocket.
 
 ```
 supermarket-platform/
-├── backend/                     Phase 1, this delivery
+├── backend/                     Phases 1 and 2
 │   ├── src/main/java/com/supermarket/platform/
 │   │   ├── common/              Errors, paging, rate limits, validation, request ids
 │   │   ├── audit/               Audit trail
@@ -44,25 +44,31 @@ supermarket-platform/
 │   │   ├── user/                Users, roles, permissions
 │   │   ├── customer/            Preferences and address book
 │   │   ├── auth/                Codes, passwords, sessions, tokens, security rules
-│   │   └── staff/               Staff accounts, first administrator
-│   ├── src/main/resources/db/migration/   Flyway, V1 to V10
+│   │   ├── staff/               Staff accounts, first administrator
+│   │   ├── store/               The store's name, address and place on the map
+│   │   ├── media/               Checks, resizes and stores pictures
+│   │   ├── catalogue/           Products, sizes, categories, brands, banners, spreadsheet import
+│   │   ├── inventory/           Stock, batches and expiry, suppliers, purchase orders
+│   │   ├── storefront/          What shoppers see: home, search, filters, recommendations
+│   │   └── demo/                Sample shop for development
+│   ├── src/main/resources/db/migration/   Flyway, V1 to V11
 │   ├── src/test/                Unit, architecture and integration tests
 │   └── Dockerfile
 ├── docs/                        This file, the database diagrams and their generator
 ├── compose.yaml                 The development stack
 │
-├── web/                         Planned: one workspace, so the apps share a client and components
-│   ├── customer/                Phase 2
-│   ├── admin/                   Phase 5, includes packing and, in Phase 6, the till
-│   └── shared/                  API client generated from the OpenAPI document
-├── android/                     Planned: one Gradle build
-│   ├── customer/                Phase 2
-│   ├── delivery/                Phase 4
-│   └── core/                    Networking, sign-in, design system
+├── web/                         One npm workspace
+│   ├── customer/                Phase 2: React, Tailwind, React Query. Served by nginx
+│   ├── shared/                  API client, session, and types generated from docs/openapi.json
+│   └── admin/                   Planned, Phase 5. Includes packing and, in Phase 6, the till
+├── android/                     One Gradle build
+│   ├── customer/                Phase 2: Compose, one view model per screen
+│   ├── core/                    API client, session, colours and components
+│   └── delivery/                Planned, Phase 4
 └── infra/                       Planned, Phase 7: cloud definitions, backups, dashboards
 ```
 
-New backend modules will be `catalogue` and `inventory` (Phase 2), `cart`, `order` and `payment` (3), `delivery` (4),
+New backend modules will be `cart`, `order` and `payment` (3), `delivery` (4),
 `pos`, `marketing` and `report` (6).
 
 ## Inside a module
@@ -99,6 +105,31 @@ These rules are two columns on the `roles` table. When someone has several roles
 
 Known limit: password reset and the second step both rely on the phone, so someone who takes over an administrator's SIM
 gets in. An authenticator app for administrators is planned for Phase 7.
+
+## Products and stock
+
+- **A product has sizes.** Each size (a *variant*) has its own item code, barcode, price and stock. Shoppers search
+  products; stock and orders deal in sizes.
+- **Every stock change is a row** in a ledger that cannot be edited. The change locks the stock row first, so two tills
+  cannot both sell the last packet.
+- **The batch that expires first is used first.** Each night, in the store's time zone, expired batches are written off.
+- **Search** tries exact words and parts of words first. Only when that finds nothing does it accept spelling mistakes.
+- **The home page is cached in Redis for 30 seconds.** The personal rows, such as "Buy again", are never cached.
+- **Pictures are never served as uploaded.** They are decoded, turned upright, resized and saved again, which also drops
+  hidden data such as where a photo was taken. Production stores them in S3 or a service that speaks its language.
+  Azure Blob Storage does not, so using it needs one more class beside `S3ObjectStorage`.
+- **Diets:** food is marked vegan, vegetarian, egg or non-vegetarian. The data does not say what is Jain, so a Jain family
+  is shown all vegetarian food. That needs its own mark before anyone should rely on it.
+
+## The apps
+
+- **One address for the website and API.** nginx serves the pages and passes `/api` and `/media` to the backend, so
+  browsers need no cross-site permission. A strict content security policy limits what the page may load.
+- **Sessions:** both apps renew the access token shortly before it expires, one renewal at a time, because each refresh
+  token works once. The website keeps tokens in the browser's local storage, which is why the policy above forbids
+  foreign scripts. Android encrypts them with a key in the Android Keystore and leaves them out of backups.
+- **Filters live in the address bar** on the website, so lists can be shared and the back button works.
+- **Position** is asked for only when a customer taps "Use where I am now".
 
 ## Rules the database enforces
 

@@ -23,6 +23,7 @@ export const createQueries = () => new QueryClient({
 
 export const routes: RouteObject[] = [{
   element: <Layout />,
+  HydrateFallback: () => null,
   errorElement: <Crashed />,
   children: [
     { index: true, element: <Home /> },
