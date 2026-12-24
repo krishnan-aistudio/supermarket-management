@@ -55,7 +55,7 @@ class CustomerIT extends IntegrationTest {
         body.remove("longitude");
         Reply reply = post("/customers/me/addresses", customerToken(), body);
         assertThat(reply.status()).isEqualTo(400);
-        assertThat(reply.body().at("/errors").findValuesAsText("field")).containsExactlyInAnyOrder("pincode", "locationComplete");
+        assertThat(reply.body().at("/errors").findValuesAsString("field")).containsExactlyInAnyOrder("pincode", "locationComplete");
     }
 
     @Test
@@ -81,7 +81,7 @@ class CustomerIT extends IntegrationTest {
 
     private List<String> defaultLabels(String token) {
         return get("/customers/me/addresses", token).body().valueStream()
-                .filter(a -> a.get("isDefault").asBoolean()).map(a -> a.get("label").asText()).toList();
+                .filter(a -> a.get("isDefault").asBoolean()).map(a -> a.get("label").asString()).toList();
     }
 
     private static Map<String, Object> address(String label, boolean makeDefault) {

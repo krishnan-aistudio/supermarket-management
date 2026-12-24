@@ -34,7 +34,7 @@ spring:
         timeout: 8000
         writetimeout: 8000
   http:
-    client:
+    clients:
       connect-timeout: 3s
       read-timeout: 8s
   lifecycle:

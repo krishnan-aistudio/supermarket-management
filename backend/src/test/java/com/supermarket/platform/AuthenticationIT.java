@@ -63,7 +63,7 @@ class AuthenticationIT extends IntegrationTest {
         Reply reply = post("/auth/register", null, Map.of("phone", "9876543210", "fullName", " ", "password", "short"));
         assertThat(reply.status()).isEqualTo(400);
         assertThat(reply.code()).isEqualTo("VALIDATION_FAILED");
-        assertThat(reply.body().at("/errors").findValuesAsText("field")).containsExactlyInAnyOrder("fullName", "password");
+        assertThat(reply.body().at("/errors").findValuesAsString("field")).containsExactlyInAnyOrder("fullName", "password");
         assertThat(reply.raw().getContentType()).startsWith("application/problem+json");
 
         assertThat(post("/auth/request-otp", null, Map.of("phone", "12345")).code()).isEqualTo("INVALID_PHONE");

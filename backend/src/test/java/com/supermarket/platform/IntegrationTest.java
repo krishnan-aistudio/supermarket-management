@@ -2,8 +2,8 @@ package com.supermarket.platform;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.supermarket.platform.notification.DeliveryException;
 import com.supermarket.platform.notification.OtpEmailSender;
 import com.supermarket.platform.notification.OtpSmsSender;
@@ -21,7 +21,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
@@ -37,7 +37,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.GenericContainer;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * Runs the whole application against real PostgreSQL and Redis. Only the SMS and email providers are replaced.
@@ -56,8 +56,8 @@ public abstract class IntegrationTest {
 
         @Bean
         @ServiceConnection
-        PostgreSQLContainer<?> postgres() {
-            return new PostgreSQLContainer<>("postgres:16-alpine");
+        PostgreSQLContainer postgres() {
+            return new PostgreSQLContainer("postgres:16-alpine");
         }
 
         @Bean
@@ -93,7 +93,7 @@ public abstract class IntegrationTest {
     public record Reply(int status, JsonNode body, MockHttpServletResponse raw) {
 
         public String text(String pointer) {
-            return body.at(pointer).asText();
+            return body.at(pointer).asString();
         }
 
         public String code() {

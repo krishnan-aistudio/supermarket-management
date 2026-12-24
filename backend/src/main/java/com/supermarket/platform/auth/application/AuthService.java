@@ -1,7 +1,6 @@
 package com.supermarket.platform.auth.application;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.supermarket.platform.audit.application.AuditService;
 import com.supermarket.platform.auth.application.OtpService.Challenge;
 import com.supermarket.platform.auth.application.OtpService.Purpose;
@@ -182,18 +181,10 @@ public class AuthService {
     }
 
     private String write(RegistrationDetails details) {
-        try {
-            return json.writeValueAsString(details);
-        } catch (JsonProcessingException e) {
-            throw new IllegalStateException(e);
-        }
+        return json.writeValueAsString(details);
     }
 
     private RegistrationDetails read(String payload) {
-        try {
-            return json.readValue(payload, RegistrationDetails.class);
-        } catch (JsonProcessingException e) {
-            throw new IllegalStateException(e);
-        }
+        return json.readValue(payload, RegistrationDetails.class);
     }
 }
