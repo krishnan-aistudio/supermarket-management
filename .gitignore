@@ -4,7 +4,8 @@ target/
 .vscode/
 *.iml
 .DS_Store
-media/
+/media/
+/backend/media/
 node_modules/
 dist/
 .gradle/
