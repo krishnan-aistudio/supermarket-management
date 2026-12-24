@@ -1,0 +1,138 @@
+# Architecture
+
+## The system
+
+```mermaid
+flowchart LR
+    subgraph Clients
+        CA["Customer Android<br/>Kotlin, Compose"]
+        CW["Customer web<br/>React"]
+        AW["Admin and packing web<br/>React"]
+        DA["Delivery partner Android<br/>Kotlin, Compose"]
+    end
+    LB["Load balancer<br/>HTTPS"]
+    subgraph Backend
+        API["Spring Boot API<br/>REST and WebSocket"]
+    end
+    PG[("PostgreSQL")]
+    RD[("Redis")]
+    OS[("Object storage<br/>images, proof of delivery")]
+    EXT["MSG91, SMTP, payment gateway,<br/>Google Maps, FCM"]
+    CA & CW & AW & DA --> LB --> API
+    API --> PG & RD & OS & EXT
+```
+
+**One backend, split into modules.** An order touches stock, payment, coupons and delivery. In one application that is one
+database transaction; split into services it would be a distributed one, and overselling would become much harder to rule
+out. The module rules below keep the option of splitting something out later.
+
+**Several copies can run at once.** The API keeps nothing in memory between requests. Sessions are in PostgreSQL; codes
+and rate limits are in Redis. For live tracking in Phase 4, Redis pub/sub will carry each location to whichever copy
+holds the customer's WebSocket.
+
+**PostgreSQL is the source of truth, and enforces the rules that matter most.** Redis holds only data we can lose.
+
+## Folder structure
+
+```
+supermarket-platform/
+├── backend/                     Phase 1, this delivery
+│   ├── src/main/java/com/supermarket/platform/
+│   │   ├── common/              Errors, paging, rate limits, validation, request ids
+│   │   ├── audit/               Audit trail
+│   │   ├── notification/        SMS and email providers
+│   │   ├── user/                Users, roles, permissions
+│   │   ├── customer/            Preferences and address book
+│   │   ├── auth/                Codes, passwords, sessions, tokens, security rules
+│   │   └── staff/               Staff accounts, first administrator
+│   ├── src/main/resources/db/migration/   Flyway, V1 to V10
+│   ├── src/test/                Unit, architecture and integration tests
+│   └── Dockerfile
+├── docs/                        This file, the database diagrams and their generator
+├── compose.yaml                 The development stack
+│
+├── web/                         Planned: one workspace, so the apps share a client and components
+│   ├── customer/                Phase 2
+│   ├── admin/                   Phase 5, includes packing and, in Phase 6, the till
+│   └── shared/                  API client generated from the OpenAPI document
+├── android/                     Planned: one Gradle build
+│   ├── customer/                Phase 2
+│   ├── delivery/                Phase 4
+│   └── core/                    Networking, sign-in, design system
+└── infra/                       Planned, Phase 7: cloud definitions, backups, dashboards
+```
+
+New backend modules will be `catalogue` and `inventory` (Phase 2), `cart`, `order` and `payment` (3), `delivery` (4),
+`pos`, `marketing` and `report` (6).
+
+## Inside a module
+
+| Package | Holds | May use |
+|---|---|---|
+| `api` | Controllers, request and response records | `application`, `domain` |
+| `application` | Use cases and transactions | `domain`, other modules' `application` and `domain` |
+| `domain` | Entities and repositories | Only `common` and other modules' `domain` |
+
+Modules never form a cycle. When a lower module needs a higher one to react, it publishes an event: `user` announces a new
+customer account, and `customer` creates the profile in the same transaction. `ArchitectureTest` fails the build when any
+of these rules is broken.
+
+## Signing in
+
+| Who | How | Session |
+|---|---|---|
+| Customer, delivery partner | Mobile code. Customers may add a password and use a verified email | 30 days, renewed by use |
+| Cashier, inventory, packing | Password | 12 hours |
+| Administrator, store manager | Password, then mobile code | 12 hours |
+
+These rules are two columns on the `roles` table. When someone has several roles, the strictest wins.
+
+- **Access token:** a JWT that lasts 15 minutes. Every request also checks that its session is still live, so logout,
+  deactivation and role changes work at once rather than up to 15 minutes later. That costs one indexed query.
+- **Refresh token:** random, stored only as a hash, and replaced on each use. If an old one appears after 20 seconds, it is
+  treated as stolen and the session ends. Within 20 seconds it counts as a retry on a poor connection.
+- **Codes:** 6 digits, 5 minutes, 5 guesses, 5 codes an hour per number. Guesses are counted inside Redis in one step, so
+  sending many at once does not help an attacker.
+- **No account probing:** registration, login and reset give the same reply whether or not an account exists. A verified
+  phone is the only way to find out.
+- **Staff accounts:** nobody can change their own access, or grant or touch a role with permissions they lack.
+
+Known limit: password reset and the second step both rely on the phone, so someone who takes over an administrator's SIM
+gets in. An authenticator app for administrators is planned for Phase 7.
+
+## Rules the database enforces
+
+| Requirement | How |
+|---|---|
+| No overselling, online or at the till | One `inventory` row for both, with a check that reserved stock never exceeds stock on hand |
+| No duplicate orders or bills | Unique `idempotency_key` per customer, and per cashier |
+| Two partners cannot hold one delivery | Unique index allowing one offered or accepted assignment per order |
+| Slots are not overbooked | Check on `delivery_slot_bookings` |
+| A payment webhook counts once | Unique provider and event id |
+| Never above MRP | Check on `product_variants` |
+| History cannot be rewritten | Triggers refuse updates and deletes on the audit, stock, order status and loyalty tables |
+
+Two choices worth knowing:
+
+- **Prices include GST**, as MRP does in India. `tax_total` is the part of the price that is tax, not an addition to it.
+- **Tables carry a `store_id`** where a second branch would need it. One store works without any extra effort.
+
+`CANCELLED` was added to the specified order statuses, because orders can be cancelled or rejected. The 53 tables are the
+33 in the specification plus the join, line-item and support tables they need. See [database.md](database.md).
+
+## API conventions
+
+- Paths start with `/api/v1`. Times are UTC. Phone numbers are in the form `+919876543210`.
+- Errors use `application/problem+json`. Clients should branch on `code`, never on the text.
+- Every response has an `X-Request-Id`, which also appears in the logs and the audit trail.
+- Lists return `items`, `page`, `size`, `totalItems` and `totalPages`, at most 100 items a page.
+
+## Running in production
+
+The image runs on AWS (ECS Fargate, RDS, ElastiCache, S3) or Azure (Container Apps, Database for PostgreSQL, Cache for
+Redis, Blob Storage). Phase 7 delivers the definitions, HTTPS, backups and dashboards. Already in place:
+
+- Set `SPRING_PROFILES_ACTIVE=prod` for JSON logs, hidden API docs, and a refusal to start with development SMS.
+- Set `FORWARD_HEADERS_STRATEGY=native` behind a load balancer, so rate limits see real addresses.
+- Port 8081 serves health and Prometheus metrics without a login. Keep it on the private network.
+- On Azure, allow the `pg_trgm` extension before the first start.

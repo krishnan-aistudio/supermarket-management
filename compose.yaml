@@ -1,0 +1,55 @@
+# The whole Phase 1 stack for development. Ports are open to this computer only.
+name: supermarket
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: supermarket
+      POSTGRES_USER: supermarket
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Copy .env.example to .env and fill it in}
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "supermarket", "-d", "supermarket"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    ports: ["127.0.0.1:6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+
+  # Catches every email the backend sends. Read them at http://localhost:8025
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports: ["127.0.0.1:8025:8025"]
+
+  backend:
+    build: ./backend
+    ports: ["127.0.0.1:8080:8080", "127.0.0.1:8081:8081"]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/supermarket
+      DB_USERNAME: supermarket
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_URL: redis://redis:6379
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      OTP_SECRET: ${OTP_SECRET:?Set OTP_SECRET in .env}
+      SMS_PROVIDER: ${SMS_PROVIDER:-log}
+      MSG91_AUTH_KEY: ${MSG91_AUTH_KEY:-}
+      MSG91_OTP_TEMPLATE_ID: ${MSG91_OTP_TEMPLATE_ID:-}
+      FIRST_ADMIN_PHONE: ${FIRST_ADMIN_PHONE:-}
+      FIRST_ADMIN_NAME: ${FIRST_ADMIN_NAME:-Administrator}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-}
+    depends_on:
+      postgres: {condition: service_healthy}
+      redis: {condition: service_healthy}
+      mailpit: {condition: service_started}
+
+volumes:
+  postgres-data:
