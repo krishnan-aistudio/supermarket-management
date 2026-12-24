@@ -48,6 +48,7 @@ class ProductsViewModel(
     val category: StateFlow<String?> = chosen.asStateFlow()
 
     private var request: Job? = null
+    private var fetching = false
     private var nextPage = 0
 
     init {
@@ -84,7 +85,7 @@ class ProductsViewModel(
 
     fun loadMore() {
         val now = current.value
-        if (now.hasMore && !now.busy && request?.isActive != true) fetch()
+        if (now.hasMore && !now.busy && !fetching) fetch()
     }
 
     private fun fetch() {
@@ -92,6 +93,7 @@ class ProductsViewModel(
         val filters = current.value.filters
         // A reply for older filters must not replace the newer list.
         request?.cancel()
+        fetching = true
         request = viewModelScope.launch {
             val result = load {
                 shop.products(
@@ -107,6 +109,8 @@ class ProductsViewModel(
                     page = page,
                 )
             }
+            // Before the new state shows, because whoever sees it may ask for more at once.
+            fetching = false
             when (result) {
                 is Load.Ready -> {
                     nextPage = page + 1
