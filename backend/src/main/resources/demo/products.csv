@@ -1,0 +1,68 @@
+product_name,category,brand,description,hsn_code,gst_rate,cess_rate,track_expiry,food_type,size,sku,barcode,unit,unit_quantity,sold_by_weight,weight_grams,mrp,selling_price,max_per_order,status,image,stock
+Tomato,Vegetables,,"Firm, ripe tomatoes for curries, salads and chutneys. Picked the evening before they reach the store.",0702,0,,no,VEGAN,500 g,VEG-TOM-500,,GRAM,500,no,500,32,26,10,ACTIVE,1f345,120
+Tomato,Vegetables,,,,,,,,1 kg,VEG-TOM-1K,,KG,1,no,1000,62,49,10,ACTIVE,,80
+Onion,Vegetables,,"Medium red onions with dry, papery skin. Keep them somewhere cool and airy.",0703,0,,no,VEGAN,1 kg,VEG-ONI-1K,,KG,1,no,1000,48,42,10,ACTIVE,1f9c5,150
+Potato,Vegetables,,"All-purpose potatoes that hold their shape in curries and crisp up well.",0701,0,,no,VEGAN,1 kg,VEG-POT-1K,,KG,1,no,1000,44,38,10,ACTIVE,1f954,160
+Carrot,Vegetables,,"Sweet, crunchy carrots with bright colour. Good raw, roasted or in a halwa.",0706,0,,no,VEGAN,500 g,VEG-CAR-500,,GRAM,500,no,500,45,36,10,ACTIVE,1f955,70
+Broccoli,Vegetables,,"Tight green florets. Steam for three minutes to keep the crunch.",0704,0,,no,VEGAN,1 piece (about 350 g),VEG-BRO-1,,PIECE,1,no,350,79,59,6,ACTIVE,1f966,28
+Cucumber,Vegetables,,"Cool, crisp cucumbers with thin skin.",0707,0,,no,VEGAN,500 g,VEG-CUC-500,,GRAM,500,no,500,30,27,10,ACTIVE,1f952,64
+Sweet corn,Vegetables,,"Two tender cobs in their husks, ready to boil or grill.",0709,0,,no,VEGAN,Pack of 2,VEG-COR-2,,PACKET,1,no,500,48,40,8,ACTIVE,1f33d,40
+Brinjal,Vegetables,,"Glossy purple brinjals for bharta, sambar or fritters.",0709,0,,no,VEGAN,500 g,VEG-BRI-500,,GRAM,500,no,500,36,30,10,ACTIVE,1f346,35
+Green capsicum,Vegetables,,"Thick-walled capsicum with a mild, fresh taste.",0709,0,,no,VEGAN,250 g,VEG-CAP-250,,GRAM,250,no,250,35,29,10,ACTIVE,1fad1,44
+Garlic,Vegetables,,"Plump cloves with a strong flavour.",0703,0,,no,VEGAN,200 g,VEG-GAR-200,,GRAM,200,no,200,60,52,6,ACTIVE,1f9c4,55
+Button mushroom,Vegetables,Harvest Lane,"Closed-cup mushrooms, packed the morning they are picked.",0709,0,,yes,VEGAN,200 g,VEG-MUS-200,2000000000016,PACKET,1,no,200,65,55,6,ACTIVE,1f344,18
+Banana (Robusta),Fruits,,"Naturally ripened bananas. They arrive just turning yellow and are ready in a day.",0803,0,,no,VEGAN,6 pieces,FRU-BAN-6,,PIECE,6,no,900,48,42,6,ACTIVE,1f34c,90
+Red apple,Fruits,,"Crisp, juicy apples with a balanced sweetness.",0808,0,,no,VEGAN,4 pieces (about 600 g),FRU-APP-4,,PIECE,4,no,600,189,149,6,ACTIVE,1f34e,60
+Red apple,Fruits,,,,,,,,1 kg,FRU-APP-1K,,KG,1,no,1000,299,235,4,ACTIVE,,30
+Orange,Fruits,,"Easy-peel oranges, heavy with juice.",0805,0,,no,VEGAN,1 kg,FRU-ORA-1K,,KG,1,no,1000,140,118,5,ACTIVE,1f34a,48
+Mango (Banganapalle),Fruits,,"Sweet, fibre-free flesh. Leave at room temperature until the skin gives a little.",0804,0,,no,VEGAN,1 kg,FRU-MAN-1K,,KG,1,no,1000,220,179,5,ACTIVE,1f96d,36
+Strawberry,Fruits,Harvest Lane,"Small, sweet berries from the hills. Best eaten within two days.",0810,0,,yes,VEGAN,200 g,FRU-STR-200,2000000000023,PACKET,1,no,200,120,89,6,ACTIVE,1f353,22
+Green grapes,Fruits,,"Seedless grapes with a clean snap.",0806,0,,no,VEGAN,500 g,FRU-GRA-500,,GRAM,500,no,500,95,82,6,ACTIVE,1f347,40
+Watermelon,Fruits,,"Deep red inside and very sweet. One melon weighs about 2.5 kg.",0807,0,,no,VEGAN,1 piece (about 2.5 kg),FRU-WAT-1,,PIECE,1,no,2500,110,88,3,ACTIVE,1f349,16
+Pineapple,Fruits,,"Fragrant and golden. Ready to cut when a centre leaf pulls out easily.",0804,0,,no,VEGAN,1 piece,FRU-PIN-1,,PIECE,1,no,1200,90,78,4,ACTIVE,1f34d,0
+Kiwi,Fruits,,"Tangy green kiwis, rich in vitamin C.",0810,0,,no,VEGAN,Pack of 3,FRU-KIW-3,,PACKET,1,no,270,129,99,6,ACTIVE,1f95d,34
+Coconut,Fruits,,"Mature coconut with thick white flesh, husk removed.",0801,0,,no,VEGAN,1 piece,FRU-COC-1,,PIECE,1,no,600,45,40,6,ACTIVE,1f965,75
+Full cream milk,Dairy products,Meadow & Moo,"Pasteurised milk with 6% fat, delivered cold every morning.",0401,0,,yes,VEG,500 ml,DAI-MLK-500,2000000000030,ML,500,no,515,36,35,10,ACTIVE,1f95b,100
+Full cream milk,Dairy products,Meadow & Moo,,,,,,,1 L,DAI-MLK-1L,2000000000047,LITRE,1,no,1030,70,68,10,ACTIVE,,80
+Table butter,Dairy products,Meadow & Moo,"Creamy salted butter made from fresh cow and buffalo milk.",0405,5,,yes,VEG,100 g,DAI-BUT-100,2000000000054,GRAM,100,no,100,62,58,10,ACTIVE,1f9c8,45
+Table butter,Dairy products,Meadow & Moo,,,,,,,500 g,DAI-BUT-500,2000000000061,GRAM,500,no,500,295,272,5,ACTIVE,,25
+Cheddar cheese block,Dairy products,Meadow & Moo,"Aged for six months for a rounded, nutty taste.",0406,5,,yes,VEG,200 g,DAI-CHE-200,2000000000078,GRAM,200,no,200,185,159,5,ACTIVE,1f9c0,26
+Farm eggs,Dairy products,Harvest Lane,"Clean, graded eggs from cage-free hens.",0407,0,,yes,EGG,Pack of 6,DAI-EGG-6,2000000000085,PIECE,6,no,330,66,60,10,ACTIVE,1f95a,70
+Farm eggs,Dairy products,Harvest Lane,,,,,,,Pack of 12,DAI-EGG-12,2000000000092,PIECE,12,no,660,128,112,5,ACTIVE,,40
+Whole wheat bread,Bakery,Golden Crust,"Soft sliced loaf made with 100% whole wheat flour. No added colour.",1905,0,,yes,VEG,400 g,BAK-BRD-400,2000000000108,PACKET,1,no,400,55,49,6,ACTIVE,1f35e,40
+Butter croissant,Bakery,Golden Crust,"Flaky layers of butter pastry. Warm for four minutes before serving.",1905,5,,yes,VEG,Pack of 2,BAK-CRO-2,2000000000115,PACKET,1,no,140,120,96,6,ACTIVE,1f950,20
+Garlic baguette,Bakery,Golden Crust,"Crusty bread filled with garlic and herb butter.",1905,5,,yes,VEG,1 piece,BAK-BAG-1,2000000000122,PIECE,1,no,220,95,85,6,ACTIVE,1f956,14
+Chocolate chip cookies,Bakery,Golden Crust,"Crisp at the edge, soft in the middle, with real chocolate.",1905,5,,yes,EGG,200 g,BAK-COO-200,2000000000139,PACKET,1,no,200,140,105,8,ACTIVE,1f36a,48
+Strawberry cream cake,Bakery,Golden Crust,"Fresh cream and strawberry sponge that serves six.",1905,5,,yes,EGG,500 g,BAK-CAK-500,2000000000146,PIECE,1,no,500,550,475,2,ACTIVE,1f370,6
+Basmati rice,Rice and grains,Paddy Fields,"Long, slender grains aged for twelve months. Cooks up fluffy and separate.",1006,5,,no,VEGAN,1 kg,GRA-BAS-1K,2000000000153,KG,1,no,1000,195,165,10,ACTIVE,1f35a,90
+Basmati rice,Rice and grains,Paddy Fields,,,,,,,5 kg,GRA-BAS-5K,2000000000160,KG,5,no,5000,899,745,3,ACTIVE,,40
+Whole wheat atta,Rice and grains,Paddy Fields,"Stone-ground flour for soft rotis.",1101,5,,no,VEGAN,5 kg,GRA-ATT-5K,2000000000177,KG,5,no,5000,320,279,4,ACTIVE,1f33e,60
+Red kidney beans,Rice and grains,Paddy Fields,"Whole rajma that cooks creamy. Soak overnight.",0713,5,,no,VEGAN,500 g,GRA-RAJ-500,2000000000184,GRAM,500,no,500,110,95,8,ACTIVE,1fad8,52
+Spaghetti,Rice and grains,Paddy Fields,"Durum wheat pasta that stays firm. Ready in nine minutes.",1902,5,,no,VEGAN,500 g,GRA-SPA-500,2000000000191,GRAM,500,no,500,135,99,8,ACTIVE,1f35d,38
+Salted potato crisps,Snacks,Crunch Corner,"Thin-cut potatoes, fried in small batches with sea salt.",2005,5,,yes,VEGAN,90 g,SNA-CRI-90,2000000000207,PACKET,1,no,90,50,45,12,ACTIVE,1f35f,85
+Butter popcorn,Snacks,Crunch Corner,"Ready to eat, light and buttery.",1904,5,,yes,VEG,60 g,SNA-POP-60,2000000000214,PACKET,1,no,60,60,48,12,ACTIVE,1f37f,60
+Roasted peanuts,Snacks,Crunch Corner,"Skin-on peanuts, slow roasted and lightly salted.",2008,5,,yes,VEGAN,200 g,SNA-PEA-200,2000000000221,PACKET,1,no,200,75,64,10,ACTIVE,1f95c,58
+Milk chocolate bar,Snacks,Crunch Corner,"Smooth milk chocolate made with 36% cocoa.",1806,5,,yes,VEG,100 g,SNA-CHO-100,2000000000238,PACKET,1,no,100,120,90,10,ACTIVE,1f36b,72
+Baked pretzels,Snacks,Crunch Corner,"Oven-baked twists with a salty crunch.",1905,5,,yes,VEGAN,150 g,SNA-PRE-150,2000000000245,PACKET,1,no,150,95,85,10,ACTIVE,1f968,33
+Instant ramen,Snacks,Crunch Corner,"Springy noodles in a rich vegetable broth. Ready in four minutes.",1902,5,,yes,VEG,Cup of 80 g,SNA-RAM-80,2000000000252,PACKET,1,no,80,65,55,12,ACTIVE,1f35c,95
+Filter coffee powder,Beverages,Sip & Co,"Dark roasted beans with 15% chicory, for a strong decoction.",0901,5,,yes,VEGAN,200 g,BEV-COF-200,2000000000269,PACKET,1,no,200,165,139,6,ACTIVE,2615,50
+Green tea bags,Beverages,Sip & Co,"Whole-leaf green tea with a clean, grassy taste.",0902,5,,yes,VEGAN,25 bags,BEV-TEA-25,2000000000276,PACKET,1,no,50,175,140,6,ACTIVE,1f375,42
+Mixed fruit juice,Beverages,Sip & Co,"Seven fruits, no added sugar.",2009,5,,yes,VEGAN,1 L,BEV-JUI-1L,2000000000283,LITRE,1,no,1050,130,99,8,ACTIVE,1f9c3,55
+Lemon iced tea,Beverages,Sip & Co,"Brewed black tea with real lemon juice.",2202,5,,yes,VEGAN,500 ml,BEV-ICE-500,2000000000290,ML,500,no,520,60,50,12,ACTIVE,1f964,46
+Vanilla ice cream,Frozen foods,Frost Bay,"Made with fresh cream and Kerala vanilla.",2105,5,,yes,VEG,700 ml,FRO-VAN-700,2000000000306,ML,700,no,400,290,235,4,ACTIVE,1f368,24
+Margherita pizza,Frozen foods,Frost Bay,"Stone-baked base, tomato sauce and mozzarella. Bake for ten minutes.",1905,5,,yes,VEG,300 g,FRO-PIZ-300,2000000000313,PIECE,1,no,300,245,199,5,ACTIVE,1f355,19
+Vegetable momos,Frozen foods,Frost Bay,"Twelve hand-folded dumplings with a spicy dip.",1902,5,,yes,VEG,Pack of 12,FRO-MOM-12,2000000000320,PACKET,1,no,300,180,149,6,ACTIVE,1f95f,27
+Moisturising lotion,Personal care,Soft Petal,"Light daily lotion with aloe and shea. Sinks in quickly.",3304,18,,yes,,400 ml,PER-LOT-400,2000000000337,ML,400,no,430,349,262,4,ACTIVE,1f9f4,30
+Neem bath soap,Personal care,Soft Petal,"Gentle soap with neem oil, three bars in a pack.",3401,5,,yes,,Pack of 3,PER-SOA-3,2000000000344,PACKET,1,no,375,135,112,8,ACTIVE,1f9fc,65
+Soft toothbrush,Personal care,Soft Petal,"Fine bristles that reach between teeth without hurting gums.",9603,5,,no,,Pack of 2,PER-TBR-2,2000000000351,PACKET,1,no,40,90,69,8,ACTIVE,1faa5,58
+Kitchen sponge,Household essentials,Bright Home,"One soft side and one scouring side.",3924,18,,no,,Pack of 4,HOU-SPO-4,2000000000368,PACKET,1,no,60,80,65,8,ACTIVE,1f9fd,62
+Toilet tissue,Household essentials,Bright Home,"Three-ply rolls with 200 sheets each.",4818,18,,no,,Pack of 6,HOU-TIS-6,2000000000375,PACKET,1,no,700,330,249,5,ACTIVE,1f9fb,44
+Grass broom,Household essentials,Bright Home,"Dense natural bristles for fine dust.",9603,0,,no,,1 piece,HOU-BRO-1,2000000000382,PIECE,1,no,450,180,155,4,ACTIVE,1f9f9,4
+Laundry basket,Household essentials,Bright Home,"Woven basket with two handles, holds about 30 litres.",4602,5,,no,,1 piece,HOU-BAS-1,2000000000399,PIECE,1,no,900,799,599,3,ACTIVE,1f9fa,12
+Feeding bottle,Baby products,Tiny Steps,"BPA-free bottle with a slow-flow teat.",3924,5,,no,,250 ml,BAB-BOT-250,2000000000405,PIECE,1,no,90,299,239,4,ACTIVE,1f37c,20
+Soft teddy bear,Baby products,Tiny Steps,"Washable plush with stitched eyes, safe from birth.",9503,5,,no,,30 cm,BAB-TED-30,2000000000412,PIECE,1,no,250,649,499,3,ACTIVE,1f9f8,15
+Baby cereal,Baby products,Tiny Steps,"Iron-rich rice and wheat cereal, from six months.",1901,5,,yes,VEG,300 g,BAB-CER-300,2000000000429,PACKET,1,no,300,285,255,5,ACTIVE,1f963,28
+Chicken drumsticks,Meat and seafood,Coastal Catch,"Skinless drumsticks, cleaned and chilled. Never frozen.",0207,0,,yes,NON_VEG,500 g,MEA-DRU-500,2000000000436,GRAM,500,no,500,210,185,6,ACTIVE,1f357,24
+Mutton curry cut,Meat and seafood,Coastal Catch,"Tender goat meat on the bone, cut for slow cooking.",0204,0,,yes,NON_VEG,500 g,MEA-MUT-500,2000000000443,GRAM,500,no,500,520,465,4,ACTIVE,1f969,14
+Whole sardines,Meat and seafood,Coastal Catch,"Morning catch, scaled and cleaned on request.",0302,0,,yes,NON_VEG,500 g,MEA-SAR-500,2000000000450,GRAM,500,no,500,160,140,6,ACTIVE,1f41f,18
+Tiger prawns,Meat and seafood,Coastal Catch,"Large prawns, shelled and deveined.",0306,0,,yes,NON_VEG,250 g,MEA-PRA-250,2000000000467,GRAM,250,no,250,340,289,5,ACTIVE,1f990,11

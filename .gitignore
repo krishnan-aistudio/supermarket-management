@@ -4,3 +4,10 @@ target/
 .vscode/
 *.iml
 .DS_Store
+media/
+node_modules/
+dist/
+.gradle/
+build/
+local.properties
+.kotlin/

@@ -1,6 +1,7 @@
 package com.supermarket.platform;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -31,6 +32,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -99,6 +101,10 @@ public abstract class IntegrationTest {
         public String code() {
             return text("/code");
         }
+
+        public double number(String pointer) {
+            return body.at(pointer).asDouble();
+        }
     }
 
     private static final AtomicInteger NEXT_PHONE = new AtomicInteger(ThreadLocalRandom.current().nextInt(10_000_000));
@@ -155,6 +161,20 @@ public abstract class IntegrationTest {
         }
     }
 
+    /** Uploads a file, with an optional JSON part next to it. */
+    protected Reply upload(HttpMethod method, String path, String token, byte[] file, String jsonPart, Object part) {
+        try {
+            var builder = multipart(method, URI.create("/api/v1" + path)).file(new MockMultipartFile("file", "upload", null, file));
+            if (jsonPart != null) {
+                builder.file(new MockMultipartFile(jsonPart, "", "application/json", json.writeValueAsBytes(part)));
+            }
+            MockHttpServletResponse response = mvc.perform(builder.header("Authorization", "Bearer " + token)).andReturn().getResponse();
+            return new Reply(response.getStatus(), json.readTree(response.getContentAsString()), response);
+        } catch (Exception e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     protected Reply post(String path, String token, Object body) {
         return call(HttpMethod.POST, path, token, body);
     }
@@ -165,6 +185,10 @@ public abstract class IntegrationTest {
 
     protected Reply put(String path, String token, Object body) {
         return call(HttpMethod.PUT, path, token, body);
+    }
+
+    protected Reply delete(String path, String token) {
+        return call(HttpMethod.DELETE, path, token, null);
     }
 
     protected String lastCode(String phone) {

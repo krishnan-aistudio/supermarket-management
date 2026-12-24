@@ -37,6 +37,14 @@ spring:
     clients:
       connect-timeout: 3s
       read-timeout: 8s
+  jackson:
+    deserialization:
+      # A yes/no or number left out of a request means no or 0. Fields that matter are marked @NotNull instead.
+      fail-on-null-for-primitives: false
+  servlet:
+    multipart:
+      max-file-size: 8MB
+      max-request-size: 9MB
   lifecycle:
     timeout-per-shutdown-phase: 20s
 
@@ -72,6 +80,21 @@ springdoc:
     enabled: ${API_DOCS_ENABLED:true}
 
 app:
+  time-zone: ${STORE_TIME_ZONE:Asia/Kolkata}
+  inventory:
+    expiry-cron: "0 10 0 * * *"
+  storefront:
+    home-cache: 30s
+  media:
+    # "local" is for development only: files stay on this computer. Use "s3" in production.
+    storage: ${MEDIA_STORAGE:local}
+    directory: ${MEDIA_DIRECTORY:./media}
+    public-base-url: ${MEDIA_PUBLIC_BASE_URL:/media}
+    s3:
+      bucket: ${MEDIA_S3_BUCKET:}
+      region: ${MEDIA_S3_REGION:ap-south-1}
+      endpoint: ${MEDIA_S3_ENDPOINT:}
+  demo-data: ${DEMO_DATA:false}
   phone:
     region: IN
   auth:

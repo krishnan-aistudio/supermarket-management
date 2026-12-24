@@ -24,6 +24,7 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -50,7 +51,7 @@ class CustomerController {
             @NotNull Boolean marketingOptIn) {
     }
 
-    record ProfileResponse(Short householdSize, DietaryPreference dietaryPreference, List<String> allergies,
+    record ProfileResponse(@Nullable Short householdSize, DietaryPreference dietaryPreference, List<String> allergies,
                            SubstitutionPolicy substitutionPolicy, boolean marketingOptIn,
                            String referralCode, int loyaltyPoints) {
         static ProfileResponse of(CustomerProfile p) {
@@ -87,9 +88,9 @@ class CustomerController {
         }
     }
 
-    record AddressResponse(UUID id, String label, String recipientName, String recipientPhone, String line1, String line2,
-                           String landmark, String city, String state, String pincode, BigDecimal latitude,
-                           BigDecimal longitude, String deliveryInstructions, boolean isDefault) {
+    record AddressResponse(UUID id, String label, String recipientName, String recipientPhone, String line1,
+                           @Nullable String line2, @Nullable String landmark, String city, String state, String pincode,
+                           @Nullable BigDecimal latitude, @Nullable BigDecimal longitude, @Nullable String deliveryInstructions, boolean isDefault) {
         static AddressResponse of(CustomerAddress address) {
             CustomerAddress.Details d = address.getDetails();
             return new AddressResponse(address.getId(), d.label(), d.recipientName(), d.recipientPhone(), d.line1(), d.line2(),

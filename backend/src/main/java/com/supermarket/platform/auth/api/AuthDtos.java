@@ -14,6 +14,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.Instant;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 
 final class AuthDtos {
 
@@ -68,7 +69,7 @@ final class AuthDtos {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     @Schema(description = "SIGNED_IN carries tokens. OTP_REQUIRED carries a challenge to pass to /auth/verify-otp.")
-    record LoginResponse(Status status, TokenResponse tokens, Challenge challenge) {
+    record LoginResponse(Status status, @Nullable TokenResponse tokens, @Nullable Challenge challenge) {
 
         enum Status { SIGNED_IN, OTP_REQUIRED }
 

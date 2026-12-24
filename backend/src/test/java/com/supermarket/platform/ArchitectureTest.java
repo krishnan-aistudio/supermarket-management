@@ -1,6 +1,7 @@
 package com.supermarket.platform;
 
-import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
+import static com.tngtech.archunit.base.DescribedPredicate.not;
+import static com.tngtech.archunit.core.domain.JavaClass.Predicates.resideInAPackage;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
 
@@ -30,8 +31,7 @@ class ArchitectureTest {
             .should().dependOnClassesThat().haveSimpleNameEndingWith("Repository");
 
     @ArchTest
-    static final ArchRule commonStandsAlone = classes().that().resideInAPackage("com.supermarket.platform.common..")
-            .should().onlyDependOnClassesThat().resideOutsideOfPackages(
-                    "com.supermarket.platform.audit..", "com.supermarket.platform.auth..", "com.supermarket.platform.user..",
-                    "com.supermarket.platform.customer..", "com.supermarket.platform.staff..", "com.supermarket.platform.notification..");
+    static final ArchRule commonStandsAlone = noClasses().that().resideInAPackage("com.supermarket.platform.common..")
+            .should().dependOnClassesThat(resideInAPackage("com.supermarket.platform..")
+                    .and(not(resideInAPackage("com.supermarket.platform.common.."))));
 }
