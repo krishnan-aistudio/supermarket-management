@@ -94,6 +94,25 @@ app:
       bucket: ${MEDIA_S3_BUCKET:}
       region: ${MEDIA_S3_REGION:ap-south-1}
       endpoint: ${MEDIA_S3_ENDPOINT:}
+  checkout:
+    # How long stock is held for an order whose online payment has not arrived.
+    payment-window: 15m
+    # How many days ahead customers can choose a delivery slot.
+    slot-days: 7
+    # GST inside the delivery fee, in percent.
+    delivery-gst-rate: ${DELIVERY_GST_RATE:18}
+    unpaid-check-every: 60s
+    # How long after delivery customers can report missing or damaged products.
+    issue-window: 48h
+  payment:
+    # "none" offers cash on delivery only. "razorpay" takes real payments. "simulator" is for development.
+    provider: ${PAYMENT_PROVIDER:none}
+    refund-check-every: 30s
+    razorpay:
+      base-url: https://api.razorpay.com
+      key-id: ${RAZORPAY_KEY_ID:}
+      key-secret: ${RAZORPAY_KEY_SECRET:}
+      webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
   demo-data: ${DEMO_DATA:false}
   phone:
     region: IN

@@ -63,6 +63,10 @@ public class InventoryItem {
         this.onHandQuantity = onHandQuantity.add(delta);
     }
 
+    public void changeReserved(BigDecimal delta) {
+        this.reservedQuantity = reservedQuantity.add(delta);
+    }
+
     public void setReorderLevel(BigDecimal reorderLevel) {
         this.reorderLevel = reorderLevel;
     }

@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.data.redis.RedisConnectionFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -45,6 +46,13 @@ class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler
     ResponseEntity<ProblemDetail> handle(OptimisticLockingFailureException e) {
         return respond(HttpStatus.CONFLICT, "CONCURRENT_UPDATE", "This was changed by someone else. Reload and try again.");
+    }
+
+    /** Two changes waited for each other, and the database ended one of them. Trying again works. */
+    @ExceptionHandler
+    ResponseEntity<ProblemDetail> handle(PessimisticLockingFailureException e) {
+        log.warn("A database lock could not be had: {}", e.getMostSpecificCause().getMessage());
+        return respond(HttpStatus.CONFLICT, "CONCURRENT_UPDATE", "Someone else changed this at the same moment. Try again.");
     }
 
     @ExceptionHandler

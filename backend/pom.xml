@@ -24,6 +24,8 @@
         <commons-csv.version>1.14.1</commons-csv.version>
         <metadata-extractor.version>2.22.0</metadata-extractor.version>
         <awssdk.version>2.61.6</awssdk.version>
+        <!-- 4.x needs Java 25. -->
+        <openpdf.version>3.0.8</openpdf.version>
         <archunit.version>1.5.1</archunit.version>
     </properties>
 
@@ -104,6 +106,12 @@
             <groupId>com.drewnoakes</groupId>
             <artifactId>metadata-extractor</artifactId>
             <version>${metadata-extractor.version}</version>
+        </dependency>
+        <!-- Invoices. -->
+        <dependency>
+            <groupId>com.github.librepdf</groupId>
+            <artifactId>openpdf</artifactId>
+            <version>${openpdf.version}</version>
         </dependency>
         <!-- Image storage. The plain JDK client is enough for small files. -->
         <dependency>

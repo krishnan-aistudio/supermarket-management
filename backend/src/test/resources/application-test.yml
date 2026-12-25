@@ -11,6 +11,12 @@ app:
     home-cache: 0s
   media:
     directory: ./target/test-media
+  payment:
+    provider: simulator
+    # Tests run the jobs themselves.
+    refund-check-every: 1h
+  checkout:
+    unpaid-check-every: 1h
   sms:
     provider: test
 management:

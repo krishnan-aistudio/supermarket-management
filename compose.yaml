@@ -54,6 +54,11 @@ services:
       MEDIA_S3_BUCKET: ${MEDIA_S3_BUCKET:-}
       MEDIA_S3_REGION: ${MEDIA_S3_REGION:-ap-south-1}
       MEDIA_S3_ENDPOINT: ${MEDIA_S3_ENDPOINT:-}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-simulator}
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      DELIVERY_GST_RATE: ${DELIVERY_GST_RATE:-18}
       # The website's container is a proxy in front of this one, and passes on each visitor's address.
       FORWARD_HEADERS_STRATEGY: native
     volumes: ["media:/app/media"]

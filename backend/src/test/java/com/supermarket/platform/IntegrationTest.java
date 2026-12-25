@@ -110,7 +110,7 @@ public abstract class IntegrationTest {
     private static final AtomicInteger NEXT_PHONE = new AtomicInteger(ThreadLocalRandom.current().nextInt(10_000_000));
 
     @Autowired
-    private MockMvc mvc;
+    protected MockMvc mvc;
     @Autowired
     protected ObjectMapper json;
     @Autowired
@@ -143,11 +143,16 @@ public abstract class IntegrationTest {
     }
 
     protected Reply callFrom(String ip, HttpMethod method, String path, String token, Object body) {
+        return callFrom(ip, method, path, token, body, Map.of());
+    }
+
+    protected Reply callFrom(String ip, HttpMethod method, String path, String token, Object body, Map<String, String> headers) {
         try {
             var builder = request(method, URI.create("/api/v1" + path)).with(r -> {
                 r.setRemoteAddr(ip);
                 return r;
             });
+            headers.forEach(builder::header);
             if (token != null) {
                 builder.header("Authorization", "Bearer " + token);
             }
@@ -155,7 +160,8 @@ public abstract class IntegrationTest {
                 builder.contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(body));
             }
             MockHttpServletResponse response = mvc.perform(builder).andReturn().getResponse();
-            return new Reply(response.getStatus(), json.readTree(response.getContentAsString()), response);
+            boolean pdf = MediaType.APPLICATION_PDF_VALUE.equals(response.getContentType());
+            return new Reply(response.getStatus(), pdf ? json.nullNode() : json.readTree(response.getContentAsString()), response);
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }

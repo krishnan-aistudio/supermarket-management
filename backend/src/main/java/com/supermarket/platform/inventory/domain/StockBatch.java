@@ -66,6 +66,11 @@ public class StockBatch {
         remainingQuantity = remainingQuantity.subtract(quantity);
     }
 
+    /** Puts back what was taken for a sale that did not happen after all. */
+    public void giveBack(BigDecimal quantity) {
+        remainingQuantity = remainingQuantity.add(quantity);
+    }
+
     public UUID getId() {
         return id;
     }

@@ -131,6 +131,21 @@
         "required" : [ "city", "id", "isDefault", "label", "line1", "pincode", "recipientName", "recipientPhone", "state" ],
         "type" : "object"
       },
+      "ApproveIssueRequest" : {
+        "properties" : {
+          "refundAmount" : {
+            "description" : "Leave out to give back what the customer paid for these products",
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "resolution" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "AuditLogResponse" : {
         "properties" : {
           "action" : {
@@ -365,6 +380,112 @@
         "required" : [ "id", "name", "slug" ],
         "type" : "object"
       },
+      "CancelOrderRequest" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
+      "CartLine" : {
+        "description" : "One size of a product in the cart. A line with a problem is not in the totals, and blocks checkout.",
+        "properties" : {
+          "availableStock" : {
+            "type" : "number"
+          },
+          "foodType" : {
+            "enum" : [ "VEGAN", "VEG", "EGG", "NON_VEG" ],
+            "type" : "string"
+          },
+          "image" : {
+            "$ref" : "#/components/schemas/ImageUrls"
+          },
+          "lineTotal" : {
+            "type" : "number"
+          },
+          "maxPerOrder" : {
+            "type" : "number"
+          },
+          "mrp" : {
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "problem" : {
+            "enum" : [ "UNAVAILABLE", "OUT_OF_STOCK", "NOT_ENOUGH_STOCK", "OVER_LIMIT" ],
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "slug" : {
+            "type" : "string"
+          },
+          "soldByWeight" : {
+            "type" : "boolean"
+          },
+          "unitPrice" : {
+            "type" : "number"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "variantName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "availableStock", "lineTotal", "mrp", "name", "quantity", "slug", "soldByWeight", "unitPrice", "variantId", "variantName" ],
+        "type" : "object"
+      },
+      "CartView" : {
+        "description" : "`delivery` is there once an address is given that we deliver to. Until then `total` has no delivery fee.",
+        "properties" : {
+          "canCheckout" : {
+            "type" : "boolean"
+          },
+          "coupon" : {
+            "$ref" : "#/components/schemas/CouponView"
+          },
+          "delivery" : {
+            "$ref" : "#/components/schemas/DeliveryView"
+          },
+          "discount" : {
+            "type" : "number"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CartLine"
+            },
+            "type" : "array"
+          },
+          "itemsTotal" : {
+            "type" : "number"
+          },
+          "mrpTotal" : {
+            "type" : "number"
+          },
+          "taxTotal" : {
+            "type" : "number"
+          },
+          "taxes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TaxView"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "canCheckout", "discount", "items", "itemsTotal", "mrpTotal", "taxTotal", "taxes", "total" ],
+        "type" : "object"
+      },
       "CategoryAdminResponse" : {
         "properties" : {
           "active" : {
@@ -487,6 +608,178 @@
         "required" : [ "currentPassword", "newPassword" ],
         "type" : "object"
       },
+      "CheckoutOptions" : {
+        "description" : "`delivers` is false when the address is outside every delivery zone. The rest is then empty.",
+        "properties" : {
+          "delivers" : {
+            "type" : "boolean"
+          },
+          "expressFee" : {
+            "type" : "number"
+          },
+          "freeDeliveryThreshold" : {
+            "type" : "number"
+          },
+          "minOrderValue" : {
+            "type" : "number"
+          },
+          "onlinePayment" : {
+            "description" : "False when the shop takes cash only",
+            "type" : "boolean"
+          },
+          "slots" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DaySlots"
+            },
+            "type" : "array"
+          },
+          "standardFee" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "delivers", "onlinePayment", "slots" ],
+        "type" : "object"
+      },
+      "CouponCodeRequest" : {
+        "properties" : {
+          "code" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "code" ],
+        "type" : "object"
+      },
+      "CouponRequest" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "description" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "discountType" : {
+            "enum" : [ "PERCENTAGE", "FLAT" ],
+            "type" : "string"
+          },
+          "discountValue" : {
+            "description" : "Percent or rupees, depending on the type",
+            "exclusiveMinimum" : 0,
+            "type" : "number"
+          },
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "firstOrderOnly" : {
+            "type" : "boolean"
+          },
+          "maxDiscount" : {
+            "description" : "The most it can take off. Mostly for percentages.",
+            "exclusiveMinimum" : 0,
+            "type" : "number"
+          },
+          "minPurchaseValue" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "perCustomerLimit" : {
+            "format" : "int32",
+            "maximum" : 1000,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "usageLimit" : {
+            "description" : "How often it can be used in all. Leave out for no limit.",
+            "format" : "int32",
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "active", "discountType", "discountValue", "endsAt", "minPurchaseValue", "perCustomerLimit", "startsAt" ],
+        "type" : "object"
+      },
+      "CouponResponse" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "discountType" : {
+            "enum" : [ "PERCENTAGE", "FLAT" ],
+            "type" : "string"
+          },
+          "discountValue" : {
+            "type" : "number"
+          },
+          "endsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "firstOrderOnly" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "maxDiscount" : {
+            "type" : "number"
+          },
+          "minPurchaseValue" : {
+            "type" : "number"
+          },
+          "perCustomerLimit" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "startsAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "usageLimit" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "usedCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "active", "code", "discountType", "discountValue", "endsAt", "firstOrderOnly", "id", "minPurchaseValue", "perCustomerLimit", "startsAt", "usedCount" ],
+        "type" : "object"
+      },
+      "CouponView" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "discount" : {
+            "type" : "number"
+          },
+          "problem" : {
+            "description" : "Why it takes nothing off right now",
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "discount" ],
+        "type" : "object"
+      },
       "CreateProductRequest" : {
         "properties" : {
           "product" : {
@@ -531,6 +824,61 @@
         "required" : [ "fullName", "phone", "roles" ],
         "type" : "object"
       },
+      "DaySlots" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "slots" : {
+            "items" : {
+              "$ref" : "#/components/schemas/SlotView"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "date", "slots" ],
+        "type" : "object"
+      },
+      "DeliveryAddress" : {
+        "properties" : {
+          "city" : {
+            "type" : "string"
+          },
+          "deliveryInstructions" : {
+            "type" : "string"
+          },
+          "landmark" : {
+            "type" : "string"
+          },
+          "latitude" : {
+            "type" : "number"
+          },
+          "line1" : {
+            "type" : "string"
+          },
+          "line2" : {
+            "type" : "string"
+          },
+          "longitude" : {
+            "type" : "number"
+          },
+          "pincode" : {
+            "type" : "string"
+          },
+          "recipientName" : {
+            "type" : "string"
+          },
+          "recipientPhone" : {
+            "type" : "string"
+          },
+          "state" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "city", "line1", "pincode", "recipientName", "recipientPhone", "state" ],
+        "type" : "object"
+      },
       "DeliveryLineRequest" : {
         "properties" : {
           "batchNumber" : {
@@ -557,6 +905,71 @@
           }
         },
         "required" : [ "quantity", "variantId" ],
+        "type" : "object"
+      },
+      "DeliveryReportRequest" : {
+        "properties" : {
+          "note" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "restock" : {
+            "description" : "For RETURNED: the goods can be sold again",
+            "type" : "boolean"
+          },
+          "status" : {
+            "enum" : [ "OUT_FOR_DELIVERY", "DELIVERED", "DELIVERY_FAILED", "RETURNED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "status" ],
+        "type" : "object"
+      },
+      "DeliveryTime" : {
+        "description" : "Express orders have no date and times",
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "endsAt" : {
+            "type" : "string"
+          },
+          "startsAt" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "STANDARD", "EXPRESS" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "type" ],
+        "type" : "object"
+      },
+      "DeliveryView" : {
+        "description" : "What delivery to the chosen address costs",
+        "properties" : {
+          "fee" : {
+            "type" : "number"
+          },
+          "minOrderValue" : {
+            "type" : "number"
+          },
+          "shortOfFree" : {
+            "description" : "Goods still needed for free delivery",
+            "type" : "number"
+          },
+          "shortOfMinimum" : {
+            "description" : "Goods still needed to reach the minimum order",
+            "type" : "number"
+          },
+          "type" : {
+            "enum" : [ "STANDARD", "EXPRESS" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "fee", "minOrderValue", "shortOfMinimum", "type" ],
         "type" : "object"
       },
       "EmailRequest" : {
@@ -651,6 +1064,60 @@
         "required" : [ "thumbnailUrl", "url" ],
         "type" : "object"
       },
+      "IssueView" : {
+        "properties" : {
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itemName" : {
+            "type" : "string"
+          },
+          "photo" : {
+            "$ref" : "#/components/schemas/ImageUrls"
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "reportedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "resolution" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "OPEN", "APPROVED", "REJECTED" ],
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "MISSING", "DAMAGED", "EXPIRED", "WRONG_ITEM" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "id", "itemId", "itemName", "quantity", "reportedAt", "status", "type" ],
+        "type" : "object"
+      },
+      "ItemPreview" : {
+        "description" : "One of the first few products of an order",
+        "properties" : {
+          "image" : {
+            "$ref" : "#/components/schemas/ImageUrls"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "name" ],
+        "type" : "object"
+      },
       "LoginRequest" : {
         "properties" : {
           "identifier" : {
@@ -698,11 +1165,329 @@
         "required" : [ "id", "name" ],
         "type" : "object"
       },
+      "NewCouponRequest" : {
+        "properties" : {
+          "code" : {
+            "example" : "WELCOME50",
+            "pattern" : "[A-Za-z0-9]{3,30}",
+            "type" : "string"
+          },
+          "coupon" : {
+            "$ref" : "#/components/schemas/CouponRequest"
+          }
+        },
+        "required" : [ "code", "coupon" ],
+        "type" : "object"
+      },
+      "NewSlotsRequest" : {
+        "properties" : {
+          "cutoffMinutes" : {
+            "description" : "Orders close this many minutes before the start",
+            "format" : "int32",
+            "maximum" : 2880,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "days" : {
+            "items" : {
+              "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ],
+              "type" : "string"
+            },
+            "minItems" : 1,
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "endsAt" : {
+            "example" : "11:00",
+            "type" : "string"
+          },
+          "maxOrders" : {
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "startsAt" : {
+            "example" : "09:00",
+            "type" : "string"
+          }
+        },
+        "required" : [ "cutoffMinutes", "days", "endsAt", "maxOrders", "startsAt" ],
+        "type" : "object"
+      },
+      "OrderDetail" : {
+        "properties" : {
+          "address" : {
+            "$ref" : "#/components/schemas/DeliveryAddress"
+          },
+          "canCancel" : {
+            "type" : "boolean"
+          },
+          "canReportIssue" : {
+            "type" : "boolean"
+          },
+          "cancellationReason" : {
+            "type" : "string"
+          },
+          "couponCode" : {
+            "type" : "string"
+          },
+          "delivery" : {
+            "$ref" : "#/components/schemas/DeliveryTime"
+          },
+          "deliveryFee" : {
+            "type" : "number"
+          },
+          "discount" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "invoiceNumber" : {
+            "description" : "There once the order has left the store",
+            "type" : "string"
+          },
+          "issues" : {
+            "items" : {
+              "$ref" : "#/components/schemas/IssueView"
+            },
+            "type" : "array"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderLine"
+            },
+            "type" : "array"
+          },
+          "itemsTotal" : {
+            "type" : "number"
+          },
+          "orderNumber" : {
+            "type" : "string"
+          },
+          "payBefore" : {
+            "description" : "Until when the customer can still pay. Only while a payment is awaited.",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "paymentMethod" : {
+            "enum" : [ "COD", "CASH", "UPI", "CARD" ],
+            "type" : "string"
+          },
+          "paymentStatus" : {
+            "enum" : [ "PENDING", "PAID", "FAILED", "PARTIALLY_REFUNDED", "REFUNDED" ],
+            "type" : "string"
+          },
+          "placedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "refunds" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RefundView"
+            },
+            "type" : "array"
+          },
+          "status" : {
+            "enum" : [ "ORDER_PLACED", "ORDER_CONFIRMED", "PICKING_IN_PROGRESS", "PACKED", "READY_FOR_DISPATCH", "DELIVERY_ASSIGNED", "PICKED_UP", "OUT_FOR_DELIVERY", "ARRIVING_SOON", "DELIVERED", "DELIVERY_FAILED", "RETURNED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "taxTotal" : {
+            "type" : "number"
+          },
+          "taxes" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TaxView"
+            },
+            "type" : "array"
+          },
+          "timeline" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TimelineEntry"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "address", "canCancel", "canReportIssue", "delivery", "deliveryFee", "discount", "id", "issues", "items", "itemsTotal", "orderNumber", "paymentMethod", "paymentStatus", "placedAt", "refunds", "status", "taxTotal", "taxes", "timeline", "total" ],
+        "type" : "object"
+      },
+      "OrderLine" : {
+        "properties" : {
+          "discount" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "image" : {
+            "$ref" : "#/components/schemas/ImageUrls"
+          },
+          "lineTotal" : {
+            "type" : "number"
+          },
+          "mrp" : {
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "pickedQuantity" : {
+            "description" : "What was really there when it was packed",
+            "type" : "number"
+          },
+          "quantity" : {
+            "type" : "number"
+          },
+          "sku" : {
+            "type" : "string"
+          },
+          "slug" : {
+            "description" : "For a link to the product, while it is sold",
+            "type" : "string"
+          },
+          "unitPrice" : {
+            "type" : "number"
+          },
+          "variantId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "variantName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "discount", "id", "lineTotal", "mrp", "name", "quantity", "sku", "unitPrice", "variantId", "variantName" ],
+        "type" : "object"
+      },
+      "OrderSummary" : {
+        "description" : "An order in a list",
+        "properties" : {
+          "awaitingPayment" : {
+            "description" : "Online payment has not arrived yet",
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itemCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "orderNumber" : {
+            "type" : "string"
+          },
+          "paymentMethod" : {
+            "enum" : [ "COD", "CASH", "UPI", "CARD" ],
+            "type" : "string"
+          },
+          "paymentStatus" : {
+            "enum" : [ "PENDING", "PAID", "FAILED", "PARTIALLY_REFUNDED", "REFUNDED" ],
+            "type" : "string"
+          },
+          "placedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "preview" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ItemPreview"
+            },
+            "type" : "array"
+          },
+          "status" : {
+            "enum" : [ "ORDER_PLACED", "ORDER_CONFIRMED", "PICKING_IN_PROGRESS", "PACKED", "READY_FOR_DISPATCH", "DELIVERY_ASSIGNED", "PICKED_UP", "OUT_FOR_DELIVERY", "ARRIVING_SOON", "DELIVERED", "DELIVERY_FAILED", "RETURNED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "total" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "awaitingPayment", "id", "itemCount", "orderNumber", "paymentMethod", "paymentStatus", "placedAt", "preview", "status", "total" ],
+        "type" : "object"
+      },
+      "PackRequest" : {
+        "properties" : {
+          "shortItems" : {
+            "description" : "Only the items of which there was not enough",
+            "items" : {
+              "$ref" : "#/components/schemas/PickedItemRequest"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "shortItems" ],
+        "type" : "object"
+      },
       "PageResponseAuditLogResponse" : {
         "properties" : {
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/AuditLogResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ],
+        "type" : "object"
+      },
+      "PageResponseCouponResponse" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/CouponResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ],
+        "type" : "object"
+      },
+      "PageResponseOrderSummary" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OrderSummary"
             },
             "type" : "array"
           },
@@ -810,6 +1595,90 @@
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ],
         "type" : "object"
       },
+      "PageResponseStaffIssue" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StaffIssue"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ],
+        "type" : "object"
+      },
+      "PageResponseStaffOrderSummary" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StaffOrderSummary"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ],
+        "type" : "object"
+      },
+      "PageResponseStaffRefund" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StaffRefund"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ],
+        "type" : "object"
+      },
       "PageResponseStaffResponse" : {
         "properties" : {
           "items" : {
@@ -894,6 +1763,22 @@
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ],
         "type" : "object"
       },
+      "PaymentProofRequest" : {
+        "properties" : {
+          "paymentId" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "signature" : {
+            "maxLength" : 200,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "paymentId", "signature" ],
+        "type" : "object"
+      },
       "PersonalHomeView" : {
         "properties" : {
           "frequentlyOrdered" : {
@@ -930,6 +1815,20 @@
         "required" : [ "phone" ],
         "type" : "object"
       },
+      "PickedItemRequest" : {
+        "properties" : {
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "quantity" : {
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "itemId", "quantity" ],
+        "type" : "object"
+      },
       "PictureView" : {
         "properties" : {
           "altText" : {
@@ -947,6 +1846,39 @@
           }
         },
         "required" : [ "altText", "thumbnailUrl", "url" ],
+        "type" : "object"
+      },
+      "PlaceOrderRequest" : {
+        "properties" : {
+          "addressId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "deliveryDate" : {
+            "description" : "For standard delivery",
+            "format" : "date",
+            "type" : "string"
+          },
+          "deliveryType" : {
+            "enum" : [ "STANDARD", "EXPRESS" ],
+            "type" : "string"
+          },
+          "expectedTotal" : {
+            "description" : "The total the customer saw. If it is different by now, no order is placed.",
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "paymentMethod" : {
+            "enum" : [ "COD", "UPI", "CARD" ],
+            "type" : "string"
+          },
+          "slotId" : {
+            "description" : "For standard delivery",
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "addressId", "deliveryType", "expectedTotal", "paymentMethod" ],
         "type" : "object"
       },
       "PreferencesRequest" : {
@@ -980,6 +1912,29 @@
           }
         },
         "required" : [ "allergies", "dietaryPreference", "marketingOptIn", "substitutionPolicy" ],
+        "type" : "object"
+      },
+      "ProblemRequest" : {
+        "properties" : {
+          "description" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "itemId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "quantity" : {
+            "exclusiveMinimum" : 0,
+            "type" : "number"
+          },
+          "type" : {
+            "enum" : [ "MISSING", "DAMAGED", "EXPIRED", "WRONG_ITEM" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "itemId", "quantity", "type" ],
         "type" : "object"
       },
       "ProductAdminResponse" : {
@@ -1410,6 +2365,39 @@
         "required" : [ "grandTotal", "id", "number", "status", "subtotal", "supplierId", "supplierName", "taxTotal" ],
         "type" : "object"
       },
+      "QuantityRequest" : {
+        "properties" : {
+          "quantity" : {
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "quantity" ],
+        "type" : "object"
+      },
+      "ReasonRequest" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reason" ],
+        "type" : "object"
+      },
+      "Receipt" : {
+        "properties" : {
+          "paymentId" : {
+            "type" : "string"
+          },
+          "signature" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "paymentId", "signature" ],
+        "type" : "object"
+      },
       "ReceiveRequest" : {
         "properties" : {
           "items" : {
@@ -1441,6 +2429,61 @@
         "required" : [ "refreshToken" ],
         "type" : "object"
       },
+      "RefundPaidRequest" : {
+        "properties" : {
+          "reference" : {
+            "description" : "How it was given back, such as a UPI reference",
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "reference" ],
+        "type" : "object"
+      },
+      "RefundRequest" : {
+        "properties" : {
+          "amount" : {
+            "exclusiveMinimum" : 0,
+            "type" : "number"
+          },
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "reason" ],
+        "type" : "object"
+      },
+      "RefundView" : {
+        "properties" : {
+          "amount" : {
+            "type" : "number"
+          },
+          "finishedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "requestedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "REQUESTED", "PROCESSING", "COMPLETED", "FAILED", "REJECTED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "id", "reason", "requestedAt", "status" ],
+        "type" : "object"
+      },
       "RegisterRequest" : {
         "properties" : {
           "email" : {
@@ -1467,6 +2510,17 @@
         "required" : [ "fullName", "phone" ],
         "type" : "object"
       },
+      "RejectIssueRequest" : {
+        "properties" : {
+          "resolution" : {
+            "maxLength" : 500,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "resolution" ],
+        "type" : "object"
+      },
       "ReorderLevelRequest" : {
         "properties" : {
           "reorderLevel" : {
@@ -1475,6 +2529,33 @@
           }
         },
         "required" : [ "reorderLevel" ],
+        "type" : "object"
+      },
+      "ReorderResult" : {
+        "description" : "What could not be put in the cart again, by name",
+        "properties" : {
+          "unavailable" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "unavailable" ],
+        "type" : "object"
+      },
+      "ReportRequest" : {
+        "properties" : {
+          "problems" : {
+            "items" : {
+              "$ref" : "#/components/schemas/ProblemRequest"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array"
+          }
+        },
+        "required" : [ "problems" ],
         "type" : "object"
       },
       "ResetPasswordRequest" : {
@@ -1529,6 +2610,213 @@
           }
         },
         "required" : [ "roles" ],
+        "type" : "object"
+      },
+      "Session" : {
+        "properties" : {
+          "amount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "method" : {
+            "enum" : [ "COD", "CASH", "UPI", "CARD" ],
+            "type" : "string"
+          },
+          "provider" : {
+            "type" : "string"
+          },
+          "providerOrderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "currency", "key", "method", "provider", "providerOrderId" ],
+        "type" : "object"
+      },
+      "SimulatedPaymentRequest" : {
+        "properties" : {
+          "succeed" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "succeed" ],
+        "type" : "object"
+      },
+      "SlotLimitsRequest" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "cutoffMinutes" : {
+            "format" : "int32",
+            "maximum" : 2880,
+            "minimum" : 0,
+            "type" : "integer"
+          },
+          "maxOrders" : {
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "active", "cutoffMinutes", "maxOrders" ],
+        "type" : "object"
+      },
+      "SlotResponse" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "cutoffMinutes" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "day" : {
+            "enum" : [ "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY" ],
+            "type" : "string"
+          },
+          "endsAt" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "maxOrders" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "startsAt" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "active", "cutoffMinutes", "day", "endsAt", "id", "maxOrders", "startsAt" ],
+        "type" : "object"
+      },
+      "SlotView" : {
+        "properties" : {
+          "endsAt" : {
+            "format" : "time-local",
+            "type" : "string"
+          },
+          "full" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "startsAt" : {
+            "format" : "time-local",
+            "type" : "string"
+          }
+        },
+        "required" : [ "endsAt", "full", "id", "startsAt" ],
+        "type" : "object"
+      },
+      "StaffIssue" : {
+        "properties" : {
+          "issue" : {
+            "$ref" : "#/components/schemas/IssueView"
+          },
+          "orderId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "orderNumber" : {
+            "type" : "string"
+          },
+          "worth" : {
+            "description" : "What the customer paid for these products",
+            "type" : "number"
+          }
+        },
+        "required" : [ "issue", "orderId", "orderNumber", "worth" ],
+        "type" : "object"
+      },
+      "StaffOrderDetail" : {
+        "description" : "An order with what staff need to handle it",
+        "properties" : {
+          "allergies" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "customerName" : {
+            "type" : "string"
+          },
+          "customerPhone" : {
+            "type" : "string"
+          },
+          "nextStatuses" : {
+            "items" : {
+              "enum" : [ "ORDER_PLACED", "ORDER_CONFIRMED", "PICKING_IN_PROGRESS", "PACKED", "READY_FOR_DISPATCH", "DELIVERY_ASSIGNED", "PICKED_UP", "OUT_FOR_DELIVERY", "ARRIVING_SOON", "DELIVERED", "DELIVERY_FAILED", "RETURNED", "CANCELLED" ],
+              "type" : "string"
+            },
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "order" : {
+            "$ref" : "#/components/schemas/OrderDetail"
+          },
+          "packedBy" : {
+            "type" : "string"
+          },
+          "refundable" : {
+            "description" : "The most that can still be refunded",
+            "type" : "number"
+          },
+          "substitutionPolicy" : {
+            "enum" : [ "ASK", "ALLOW", "NEVER" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "allergies", "customerPhone", "nextStatuses", "order", "refundable", "substitutionPolicy" ],
+        "type" : "object"
+      },
+      "StaffOrderSummary" : {
+        "properties" : {
+          "customerName" : {
+            "type" : "string"
+          },
+          "customerPhone" : {
+            "type" : "string"
+          },
+          "delivery" : {
+            "$ref" : "#/components/schemas/DeliveryTime"
+          },
+          "order" : {
+            "$ref" : "#/components/schemas/OrderSummary"
+          },
+          "pincode" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "customerName", "customerPhone", "delivery", "order", "pincode" ],
+        "type" : "object"
+      },
+      "StaffRefund" : {
+        "properties" : {
+          "orderId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "paymentMethod" : {
+            "enum" : [ "COD", "CASH", "UPI", "CARD" ],
+            "type" : "string"
+          },
+          "refund" : {
+            "$ref" : "#/components/schemas/RefundView"
+          }
+        },
+        "required" : [ "orderId", "paymentMethod", "refund" ],
         "type" : "object"
       },
       "StaffResponse" : {
@@ -1915,6 +3203,42 @@
         "required" : [ "active", "id", "name" ],
         "type" : "object"
       },
+      "TaxView" : {
+        "description" : "GST already inside the total, for one rate",
+        "properties" : {
+          "cess" : {
+            "type" : "number"
+          },
+          "rate" : {
+            "type" : "number"
+          },
+          "tax" : {
+            "type" : "number"
+          },
+          "taxable" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "cess", "rate", "tax", "taxable" ],
+        "type" : "object"
+      },
+      "TimelineEntry" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "note" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "ORDER_PLACED", "ORDER_CONFIRMED", "PICKING_IN_PROGRESS", "PACKED", "READY_FOR_DISPATCH", "DELIVERY_ASSIGNED", "PICKED_UP", "OUT_FOR_DELIVERY", "ARRIVING_SOON", "DELIVERED", "DELIVERY_FAILED", "RETURNED", "CANCELLED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "at", "status" ],
+        "type" : "object"
+      },
       "TokenResponse" : {
         "properties" : {
           "accessToken" : {
@@ -2176,6 +3500,96 @@
           }
         },
         "required" : [ "challengeId", "code" ],
+        "type" : "object"
+      },
+      "ZoneRequest" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "expressEnabled" : {
+            "type" : "boolean"
+          },
+          "expressFee" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "freeDeliveryThreshold" : {
+            "description" : "Standard delivery is free from this order value. Leave out for never.",
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "minOrderValue" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "name" : {
+            "maxLength" : 80,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "pincodes" : {
+            "description" : "The PIN codes served. Leave empty to go by distance alone.",
+            "items" : {
+              "pattern" : "[1-9][0-9]{5}",
+              "type" : "string"
+            },
+            "maxItems" : 500,
+            "minItems" : 0,
+            "type" : "array",
+            "uniqueItems" : true
+          },
+          "radiusKm" : {
+            "description" : "Distance from the store. With PIN codes, an address must satisfy both.",
+            "exclusiveMinimum" : 0,
+            "type" : "number"
+          },
+          "standardFee" : {
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "active", "expressEnabled", "expressFee", "minOrderValue", "name", "pincodes", "standardFee" ],
+        "type" : "object"
+      },
+      "ZoneResponse" : {
+        "properties" : {
+          "active" : {
+            "type" : "boolean"
+          },
+          "expressEnabled" : {
+            "type" : "boolean"
+          },
+          "expressFee" : {
+            "type" : "number"
+          },
+          "freeDeliveryThreshold" : {
+            "type" : "number"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "minOrderValue" : {
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "pincodes" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "radiusKm" : {
+            "type" : "number"
+          },
+          "standardFee" : {
+            "type" : "number"
+          }
+        },
+        "required" : [ "active", "expressEnabled", "expressFee", "id", "minOrderValue", "name", "pincodes", "standardFee" ],
         "type" : "object"
       }
     },
@@ -2694,6 +4108,315 @@
         "tags" : [ "Admin: categories, brands and banners" ]
       }
     },
+    "/api/v1/admin/coupons" : {
+      "get" : {
+        "description" : "Newest first.",
+        "operationId" : "list_2",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseCouponResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List coupons",
+        "tags" : [ "Admin: coupons" ]
+      },
+      "post" : {
+        "operationId" : "create_3",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewCouponRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CouponResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "tags" : [ "Admin: coupons" ]
+      }
+    },
+    "/api/v1/admin/coupons/{id}" : {
+      "put" : {
+        "description" : "Its code cannot change.",
+        "operationId" : "update_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CouponRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CouponResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a coupon",
+        "tags" : [ "Admin: coupons" ]
+      }
+    },
+    "/api/v1/admin/delivery/zones" : {
+      "get" : {
+        "operationId" : "zones",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ZoneResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Admin: delivery zones and slots" ]
+      },
+      "post" : {
+        "description" : "Needs PIN codes, a radius, or both. Then add its delivery slots.",
+        "operationId" : "createZone",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ZoneRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ZoneResponse"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add an area to deliver to",
+        "tags" : [ "Admin: delivery zones and slots" ]
+      }
+    },
+    "/api/v1/admin/delivery/zones/{id}" : {
+      "put" : {
+        "operationId" : "updateZone",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ZoneRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ZoneResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Admin: delivery zones and slots" ]
+      }
+    },
+    "/api/v1/admin/delivery/zones/{id}/slots" : {
+      "get" : {
+        "operationId" : "slots",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SlotResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Admin: delivery zones and slots" ]
+      },
+      "post" : {
+        "operationId" : "addSlots",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NewSlotsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/SlotResponse"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Add a weekly slot on one or more days",
+        "tags" : [ "Admin: delivery zones and slots" ]
+      }
+    },
+    "/api/v1/admin/delivery/zones/{id}/slots/{slotId}" : {
+      "put" : {
+        "description" : "Its day and times cannot change, because orders point at it. Orders already booked stay booked.",
+        "operationId" : "updateSlot",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "path",
+          "name" : "slotId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SlotLimitsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SlotResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Change a slot's limits, or switch it off",
+        "tags" : [ "Admin: delivery zones and slots" ]
+      }
+    },
     "/api/v1/admin/inventory" : {
       "get" : {
         "description" : "`lowStock=true` lists only what needs reordering, emptiest first.",
@@ -3062,6 +4785,522 @@
         },
         "summary" : "Take stock out, such as damaged goods",
         "tags" : [ "Admin: stock" ]
+      }
+    },
+    "/api/v1/admin/order-issues" : {
+      "get" : {
+        "operationId" : "issues",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "OPEN", "APPROVED", "REJECTED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseStaffIssue"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Missing and damaged products that customers reported",
+        "tags" : [ "Admin: orders and refunds" ]
+      }
+    },
+    "/api/v1/admin/order-issues/{id}/approve" : {
+      "post" : {
+        "operationId" : "approveIssue",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ApproveIssueRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffIssue"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Accept a report and refund it",
+        "tags" : [ "Admin: orders and refunds" ]
+      }
+    },
+    "/api/v1/admin/order-issues/{id}/reject" : {
+      "post" : {
+        "operationId" : "rejectIssue",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RejectIssueRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffIssue"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Admin: orders and refunds" ]
+      }
+    },
+    "/api/v1/admin/orders" : {
+      "get" : {
+        "description" : "Newest first. `search` matches an order number, or a customer's name or phone. Dates are days at the store.",
+        "operationId" : "orders_1",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "items" : {
+              "enum" : [ "ORDER_PLACED", "ORDER_CONFIRMED", "PICKING_IN_PROGRESS", "PACKED", "READY_FOR_DISPATCH", "DELIVERY_ASSIGNED", "PICKED_UP", "OUT_FOR_DELIVERY", "ARRIVING_SOON", "DELIVERED", "DELIVERY_FAILED", "RETURNED", "CANCELLED" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        }, {
+          "in" : "query",
+          "name" : "paymentStatus",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "PENDING", "PAID", "FAILED", "PARTIALLY_REFUNDED", "REFUNDED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "paymentMethod",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "COD", "CASH", "UPI", "CARD" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "search",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseStaffOrderSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Find orders",
+        "tags" : [ "Admin: orders and refunds" ]
+      }
+    },
+    "/api/v1/admin/orders/{id}" : {
+      "get" : {
+        "operationId" : "orderForStaff",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffOrderDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Admin: orders and refunds" ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/cancel" : {
+      "post" : {
+        "description" : "Until it leaves the store. Stock, slot and coupon are freed, and a payment is refunded.",
+        "operationId" : "cancelForStaff",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReasonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffOrderDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reject or cancel an order",
+        "tags" : [ "Admin: orders and refunds" ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/confirm" : {
+      "post" : {
+        "description" : "Online orders must be paid first.",
+        "operationId" : "confirm",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffOrderDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Accept an order",
+        "tags" : [ "Admin: orders and refunds" ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/delivery-status" : {
+      "post" : {
+        "description" : "The invoice is issued when the order goes out. For cash on delivery, DELIVERED means the cash was received.",
+        "operationId" : "reportDelivery",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeliveryReportRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffOrderDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Report how a delivery went",
+        "tags" : [ "Admin: orders and refunds" ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/invoice" : {
+      "get" : {
+        "operationId" : "invoiceForStaff",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Print an invoice",
+        "tags" : [ "Admin: orders and refunds" ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/pack" : {
+      "post" : {
+        "description" : "Takes the goods out of stock. The customer does not pay for items that were short.",
+        "operationId" : "pack",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PackRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffOrderDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Record that an order is packed",
+        "tags" : [ "Admin: orders and refunds" ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/ready" : {
+      "post" : {
+        "operationId" : "ready",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffOrderDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Admin: orders and refunds" ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/refunds" : {
+      "post" : {
+        "description" : "Online payments go back by themselves. For cash, give it back and then mark the refund as paid.",
+        "operationId" : "refund",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefundRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffRefund"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Refund part or all of an order",
+        "tags" : [ "Admin: orders and refunds" ]
+      }
+    },
+    "/api/v1/admin/orders/{id}/start-picking" : {
+      "post" : {
+        "description" : "Records you as its packer.",
+        "operationId" : "startPicking",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffOrderDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Start to pick an order",
+        "tags" : [ "Admin: orders and refunds" ]
       }
     },
     "/api/v1/admin/products" : {
@@ -3718,7 +5957,7 @@
     },
     "/api/v1/admin/purchase-orders/{id}/cancel" : {
       "post" : {
-        "operationId" : "cancel",
+        "operationId" : "cancel_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3774,7 +6013,7 @@
     },
     "/api/v1/admin/purchase-orders/{id}/place" : {
       "post" : {
-        "operationId" : "place",
+        "operationId" : "place_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3803,7 +6042,7 @@
     "/api/v1/admin/purchase-orders/{id}/receive" : {
       "post" : {
         "description" : "Adds them to stock. An order can arrive in several deliveries.",
-        "operationId" : "receive",
+        "operationId" : "receive_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -3837,6 +6076,92 @@
         },
         "summary" : "Record goods that arrived",
         "tags" : [ "Admin: suppliers and purchase orders" ]
+      }
+    },
+    "/api/v1/admin/refunds" : {
+      "get" : {
+        "operationId" : "refunds",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "REQUESTED", "PROCESSING", "COMPLETED", "FAILED", "REJECTED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseStaffRefund"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Admin: orders and refunds" ]
+      }
+    },
+    "/api/v1/admin/refunds/{id}/paid" : {
+      "post" : {
+        "operationId" : "refundPaid",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RefundPaidRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffRefund"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Mark a cash refund as paid",
+        "tags" : [ "Admin: orders and refunds" ]
       }
     },
     "/api/v1/admin/roles" : {
@@ -3989,7 +6314,7 @@
         "tags" : [ "Admin: staff" ]
       },
       "patch" : {
-        "operationId" : "update_3",
+        "operationId" : "update_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "id",
@@ -4564,6 +6889,144 @@
         "tags" : [ "Shop" ]
       }
     },
+    "/api/v1/cart" : {
+      "delete" : {
+        "operationId" : "clear",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CartView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Empty my cart",
+        "tags" : [ "Cart and checkout" ]
+      },
+      "get" : {
+        "description" : "Give the address to include the delivery fee.",
+        "operationId" : "cart",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "addressId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "deliveryType",
+          "required" : false,
+          "schema" : {
+            "default" : "STANDARD",
+            "enum" : [ "STANDARD", "EXPRESS" ],
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CartView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My cart, at today's prices",
+        "tags" : [ "Cart and checkout" ]
+      }
+    },
+    "/api/v1/cart/coupon" : {
+      "delete" : {
+        "operationId" : "removeCoupon",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CartView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Cart and checkout" ]
+      },
+      "post" : {
+        "operationId" : "applyCoupon",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CouponCodeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CartView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Cart and checkout" ]
+      }
+    },
+    "/api/v1/cart/items/{variantId}" : {
+      "put" : {
+        "description" : "0 takes it out.",
+        "operationId" : "setQuantity",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "variantId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/QuantityRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CartView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Set how many of a product size are in my cart",
+        "tags" : [ "Cart and checkout" ]
+      }
+    },
     "/api/v1/categories" : {
       "get" : {
         "operationId" : "categories_1",
@@ -4585,6 +7048,35 @@
         "security" : [ ],
         "summary" : "Categories, with their sub-categories",
         "tags" : [ "Shop" ]
+      }
+    },
+    "/api/v1/checkout/options" : {
+      "get" : {
+        "description" : "Fees, free delivery slots and payment methods.",
+        "operationId" : "options",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "addressId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/CheckoutOptions"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "How an address can be delivered to and paid for",
+        "tags" : [ "Cart and checkout" ]
       }
     },
     "/api/v1/customers/me/addresses" : {
@@ -4806,6 +7298,405 @@
         } ],
         "summary" : "My part of the home page",
         "tags" : [ "Shop" ]
+      }
+    },
+    "/api/v1/orders" : {
+      "post" : {
+        "description" : "Send a new random `Idempotency-Key` for each checkout, and the same one when you try again: it never makes a second order. Stock is held at once. For UPI and cards, open the payment next.",
+        "operationId" : "place",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "Idempotency-Key",
+          "required" : true,
+          "schema" : {
+            "pattern" : "[A-Za-z0-9_-]{8,64}",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PlaceOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderDetail"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Order what is in my cart",
+        "tags" : [ "Orders" ]
+      }
+    },
+    "/api/v1/orders/my-orders" : {
+      "get" : {
+        "description" : "Newest first.",
+        "operationId" : "mine",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseOrderSummary"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "My orders",
+        "tags" : [ "Orders" ]
+      }
+    },
+    "/api/v1/orders/{id}" : {
+      "get" : {
+        "operationId" : "order_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Orders" ]
+      }
+    },
+    "/api/v1/orders/{id}/cancel" : {
+      "post" : {
+        "description" : "Possible until the store starts to pick it. A payment is refunded.",
+        "operationId" : "cancel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancelOrderRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Cancel my order",
+        "tags" : [ "Orders" ]
+      }
+    },
+    "/api/v1/orders/{id}/invoice" : {
+      "get" : {
+        "operationId" : "invoice",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/pdf" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Download an invoice",
+        "tags" : [ "Orders" ]
+      }
+    },
+    "/api/v1/orders/{id}/issues" : {
+      "post" : {
+        "description" : "Send the problems as a JSON part called `report`, and a photo as `file` if there is one.",
+        "operationId" : "report",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  },
+                  "report" : {
+                    "$ref" : "#/components/schemas/ReportRequest"
+                  }
+                },
+                "required" : [ "report" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderDetail"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Report missing or damaged products",
+        "tags" : [ "Orders" ]
+      }
+    },
+    "/api/v1/orders/{id}/payment" : {
+      "post" : {
+        "description" : "Also to try again after a payment failed.",
+        "operationId" : "openPayment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Session"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Open the online payment of an order",
+        "tags" : [ "Orders" ]
+      }
+    },
+    "/api/v1/orders/{id}/payment/confirm" : {
+      "post" : {
+        "description" : "If `paymentStatus` is still PENDING in the reply, the gateway needs a moment. Read the order again.",
+        "operationId" : "confirmPayment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/PaymentProofRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/OrderDetail"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Hand in the proof of payment that the gateway gave the app",
+        "tags" : [ "Orders" ]
+      }
+    },
+    "/api/v1/orders/{id}/reorder" : {
+      "post" : {
+        "operationId" : "reorder",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ReorderResult"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Put the products of an earlier order in my cart",
+        "tags" : [ "Orders" ]
+      }
+    },
+    "/api/v1/payments/simulator/{providerOrderId}" : {
+      "post" : {
+        "description" : "For development only: stands in for the gateway's own payment page. Not there in production.",
+        "operationId" : "pay",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "providerOrderId",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/SimulatedPaymentRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Receipt"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Pretend to pay",
+        "tags" : [ "Payment simulator" ]
+      }
+    },
+    "/api/v1/payments/webhook" : {
+      "post" : {
+        "description" : "Needs no login. Anything without a valid signature is refused.",
+        "operationId" : "receive",
+        "parameters" : [ {
+          "in" : "header",
+          "name" : "X-Razorpay-Event-Id",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "header",
+          "name" : "X-Razorpay-Signature",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "format" : "byte",
+                "type" : "string"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "security" : [ ],
+        "summary" : "News from Razorpay",
+        "tags" : [ "Payment webhooks" ]
       }
     },
     "/api/v1/products" : {
@@ -5030,7 +7921,7 @@
         "tags" : [ "My account" ]
       },
       "patch" : {
-        "operationId" : "update_2",
+        "operationId" : "update_3",
         "requestBody" : {
           "content" : {
             "application/json" : {

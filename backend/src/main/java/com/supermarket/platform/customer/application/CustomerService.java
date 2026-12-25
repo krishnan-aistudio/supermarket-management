@@ -103,7 +103,8 @@ public class CustomerService {
         }
     }
 
-    private CustomerAddress address(UUID userId, UUID addressId) {
+    @Transactional(readOnly = true)
+    public CustomerAddress address(UUID userId, UUID addressId) {
         return addresses.findByIdAndUserId(addressId, userId)
                 .orElseThrow(() -> ApiException.notFound("Address not found."));
     }
