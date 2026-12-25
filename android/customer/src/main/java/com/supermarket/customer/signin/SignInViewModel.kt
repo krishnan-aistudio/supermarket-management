@@ -12,7 +12,7 @@ import com.supermarket.core.api.PhoneRequest
 import com.supermarket.core.api.ResetPasswordRequest
 import com.supermarket.core.api.Tokens
 import com.supermarket.core.api.apiJson
-import com.supermarket.customer.common.Submission
+import com.supermarket.core.ui.Submission
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

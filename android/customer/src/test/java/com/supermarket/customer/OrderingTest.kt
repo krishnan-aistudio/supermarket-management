@@ -46,7 +46,7 @@ import com.supermarket.core.api.PersonalHome
 import com.supermarket.core.api.ReorderResult
 import com.supermarket.core.api.TimelineEntry
 import com.supermarket.core.design.SupermarketTheme
-import com.supermarket.customer.common.LocalClient
+import com.supermarket.core.ui.LocalClient
 import com.supermarket.customer.orders.RazorpayPage
 import java.time.Instant
 import mockwebserver3.MockResponse

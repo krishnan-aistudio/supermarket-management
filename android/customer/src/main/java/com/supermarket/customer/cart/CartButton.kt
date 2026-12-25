@@ -24,7 +24,7 @@ import com.supermarket.core.api.Variant
 import com.supermarket.core.design.ActionButton
 import com.supermarket.core.design.ShopIcon
 import com.supermarket.core.design.shopColors
-import com.supermarket.customer.common.quantity
+import com.supermarket.core.ui.quantity
 
 /** "Add" for a product that is not in the cart, and a stepper for one that is. */
 @Composable

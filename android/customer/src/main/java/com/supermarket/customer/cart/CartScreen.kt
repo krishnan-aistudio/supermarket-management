@@ -47,10 +47,10 @@ import com.supermarket.core.design.ShopField
 import com.supermarket.core.design.ShopIcon
 import com.supermarket.core.design.Skeleton
 import com.supermarket.core.design.shopColors
-import com.supermarket.customer.common.Load
+import com.supermarket.core.ui.Load
+import com.supermarket.core.ui.quantity
+import com.supermarket.core.ui.rupees
 import com.supermarket.customer.common.Picture
-import com.supermarket.customer.common.quantity
-import com.supermarket.customer.common.rupees
 
 @Composable
 fun CartScreen(onProduct: (String) -> Unit, onShop: () -> Unit, onCheckout: () -> Unit) {

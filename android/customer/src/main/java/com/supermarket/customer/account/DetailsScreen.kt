@@ -38,9 +38,9 @@ import com.supermarket.core.design.ErrorNote
 import com.supermarket.core.design.PlainButton
 import com.supermarket.core.design.ShopField
 import com.supermarket.core.design.shopColors
-import com.supermarket.customer.common.shopViewModel
-import com.supermarket.customer.signin.CODE_LENGTH
-import com.supermarket.customer.signin.CodeField
+import com.supermarket.core.ui.CODE_LENGTH
+import com.supermarket.core.ui.CodeField
+import com.supermarket.core.ui.shopViewModel
 import com.supermarket.customer.signin.MIN_PASSWORD
 import com.supermarket.customer.signin.PasswordField
 

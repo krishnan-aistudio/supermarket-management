@@ -44,10 +44,10 @@ import com.supermarket.core.R
 import com.supermarket.core.api.ProductCard
 import com.supermarket.core.api.ShopApi
 import com.supermarket.core.design.ShopIcon
+import com.supermarket.core.ui.load
+import com.supermarket.core.ui.rupees
+import com.supermarket.core.ui.shopViewModel
 import com.supermarket.customer.common.Picture
-import com.supermarket.customer.common.load
-import com.supermarket.customer.common.rupees
-import com.supermarket.customer.common.shopViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow

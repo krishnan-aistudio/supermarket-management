@@ -16,7 +16,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import com.supermarket.core.api.Address
 import com.supermarket.core.design.SupermarketTheme
-import com.supermarket.customer.common.LocalClient
+import com.supermarket.core.ui.LocalClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue

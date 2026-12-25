@@ -79,4 +79,7 @@ interface ShopApi {
     @Multipart
     @POST("api/v1/orders/{id}/issues")
     suspend fun reportProblem(@Path("id") id: String, @Part("report") report: ReportRequest, @Part photo: MultipartBody.Part?): Order
+
+    @GET("api/v1/delivery/{id}/tracking") suspend fun tracking(@Path("id") orderId: String): Tracking
+    @PUT("api/v1/notifications/device") suspend fun registerDevice(@Body body: DeviceRequest)
 }

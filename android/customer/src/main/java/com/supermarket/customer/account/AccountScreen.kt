@@ -25,8 +25,8 @@ import com.supermarket.core.R
 import com.supermarket.core.design.Notice
 import com.supermarket.core.design.PlainButton
 import com.supermarket.core.design.ShopIcon
-import com.supermarket.customer.common.phoneNumber
-import com.supermarket.customer.common.shopViewModel
+import com.supermarket.core.ui.phoneNumber
+import com.supermarket.core.ui.shopViewModel
 
 @Composable
 fun AccountScreen(onSignIn: () -> Unit, onOrders: () -> Unit, onDetails: () -> Unit, onAddresses: () -> Unit, onPreferences: () -> Unit) {

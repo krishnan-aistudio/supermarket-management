@@ -3,17 +3,19 @@ package com.supermarket.customer.orders
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.supermarket.core.api.ApiClient
 import com.supermarket.core.api.CancelRequest
 import com.supermarket.core.api.Order
 import com.supermarket.core.api.PaymentProof
 import com.supermarket.core.api.PaymentSession
 import com.supermarket.core.api.ProblemReport
 import com.supermarket.core.api.ReportRequest
-import com.supermarket.core.api.ShopApi
 import com.supermarket.core.api.SimulatedPayment
-import com.supermarket.customer.common.Load
-import com.supermarket.customer.common.Submission
-import com.supermarket.customer.common.load
+import com.supermarket.core.api.Tracking
+import com.supermarket.core.api.track
+import com.supermarket.core.ui.Load
+import com.supermarket.core.ui.Submission
+import com.supermarket.core.ui.load
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
@@ -21,6 +23,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
@@ -28,9 +33,13 @@ import okhttp3.MultipartBody
 import okhttp3.RequestBody.Companion.toRequestBody
 
 /** @param payNow opens the payment page at once, the first time */
-class OrderViewModel(private val id: String, private val payNow: Boolean, private val shop: ShopApi, private val saved: SavedStateHandle) : ViewModel() {
+class OrderViewModel(private val id: String, private val payNow: Boolean, private val client: ApiClient, private val saved: SavedStateHandle) : ViewModel() {
+    private val shop = client.shop
     private val current = MutableStateFlow<Load<Order>>(Load.Busy)
     val state: StateFlow<Load<Order>> = current.asStateFlow()
+
+    private val tracked = MutableStateFlow<Tracking?>(null)
+    val tracking: StateFlow<Tracking?> = tracked.asStateFlow()
 
     val payment = Submission(viewModelScope)
     val simulated = Submission(viewModelScope)
@@ -55,6 +64,21 @@ class OrderViewModel(private val id: String, private val payNow: Boolean, privat
             }
             if (order?.status?.isFinal == true) return
             delay(if (order?.payBefore != null) 5_000 else 30_000)
+        }
+    }
+
+    /** Follows the delivery partner while the screen is shown and the order is on its way. */
+    suspend fun followCourier() = current.map { it.ready?.status?.isOnItsWay == true }.distinctUntilChanged().collectLatest { onItsWay ->
+        if (!onItsWay) {
+            tracked.value = null
+            return@collectLatest
+        }
+        // Ends only when the server will not tell. The order itself still says how far it is.
+        load {
+            client.track(id).collect {
+                tracked.value = it
+                if (it.status != current.value.ready?.status) reload()
+            }
         }
     }
 

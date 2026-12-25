@@ -1,4 +1,4 @@
-package com.supermarket.customer.common
+package com.supermarket.core.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.Saver

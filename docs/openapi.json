@@ -146,6 +146,21 @@
         },
         "type" : "object"
       },
+      "AssignRequest" : {
+        "properties" : {
+          "orderId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "partnerId" : {
+            "description" : "Leave out to choose the best one",
+            "format" : "uuid",
+            "type" : "string"
+          }
+        },
+        "required" : [ "orderId" ],
+        "type" : "object"
+      },
       "AuditLogResponse" : {
         "properties" : {
           "action" : {
@@ -389,6 +404,47 @@
           }
         },
         "required" : [ "reason" ],
+        "type" : "object"
+      },
+      "Candidate" : {
+        "description" : "Someone who could deliver an order",
+        "properties" : {
+          "activeDeliveries" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "estimatedMinutes" : {
+            "description" : "Until the order is at the door",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "kmToStore" : {
+            "type" : "number"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "obstacles" : {
+            "description" : "Empty when this order can be offered automatically",
+            "items" : {
+              "enum" : [ "INACTIVE", "OFF_DUTY", "NO_VEHICLE", "LICENCE_EXPIRED", "OTHER_ZONE", "ENOUGH_DELIVERIES", "TOO_HEAVY", "ANSWERING_ANOTHER_OFFER", "ALREADY_ASKED" ],
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "partnerCode" : {
+            "type" : "string"
+          },
+          "partnerId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "vehicleType" : {
+            "enum" : [ "BICYCLE", "MOTORCYCLE", "SCOOTER", "THREE_WHEELER", "VAN" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "activeDeliveries", "estimatedMinutes", "name", "obstacles", "partnerCode", "partnerId" ],
         "type" : "object"
       },
       "CartLine" : {
@@ -780,6 +836,29 @@
         "required" : [ "code", "discount" ],
         "type" : "object"
       },
+      "Courier" : {
+        "description" : "Who brings the order",
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "photo" : {
+            "$ref" : "#/components/schemas/ImageUrls"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "vehicleType" : {
+            "enum" : [ "BICYCLE", "MOTORCYCLE", "SCOOTER", "THREE_WHEELER", "VAN" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "name", "phone" ],
+        "type" : "object"
+      },
       "CreateProductRequest" : {
         "properties" : {
           "product" : {
@@ -840,6 +919,16 @@
         "required" : [ "date", "slots" ],
         "type" : "object"
       },
+      "DeclineRequest" : {
+        "properties" : {
+          "reason" : {
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "DeliveryAddress" : {
         "properties" : {
           "city" : {
@@ -877,6 +966,37 @@
           }
         },
         "required" : [ "city", "line1", "pincode", "recipientName", "recipientPhone", "state" ],
+        "type" : "object"
+      },
+      "DeliveryDay" : {
+        "description" : "What a partner did on one day",
+        "properties" : {
+          "cashCollected" : {
+            "type" : "number"
+          },
+          "completed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "deliveries" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PastDelivery"
+            },
+            "type" : "array"
+          },
+          "earnings" : {
+            "type" : "number"
+          },
+          "failed" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "cashCollected", "completed", "date", "deliveries", "failed" ],
         "type" : "object"
       },
       "DeliveryLineRequest" : {
@@ -919,7 +1039,7 @@
             "type" : "boolean"
           },
           "status" : {
-            "enum" : [ "OUT_FOR_DELIVERY", "DELIVERED", "DELIVERY_FAILED", "RETURNED" ],
+            "enum" : [ "PICKED_UP", "OUT_FOR_DELIVERY", "ARRIVING_SOON", "DELIVERED", "DELIVERY_FAILED", "RETURNED" ],
             "type" : "string"
           }
         },
@@ -972,6 +1092,105 @@
         "required" : [ "fee", "minOrderValue", "shortOfMinimum", "type" ],
         "type" : "object"
       },
+      "DeviceRequest" : {
+        "properties" : {
+          "app" : {
+            "enum" : [ "CUSTOMER_ANDROID", "DELIVERY_ANDROID" ],
+            "type" : "string"
+          },
+          "installationId" : {
+            "description" : "The Firebase installation id",
+            "maxLength" : 512,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        },
+        "required" : [ "app", "installationId" ],
+        "type" : "object"
+      },
+      "DispatchSettingsRequest" : {
+        "properties" : {
+          "automatic" : {
+            "description" : "Offer orders by themselves as soon as they are ready",
+            "type" : "boolean"
+          },
+          "baseEarning" : {
+            "description" : "Paid for each delivery. Leave both out to hide earnings.",
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "earningPerKm" : {
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "offerSeconds" : {
+            "description" : "How long a partner has to answer",
+            "format" : "int32",
+            "maximum" : 900,
+            "minimum" : 20,
+            "type" : "integer"
+          }
+        },
+        "required" : [ "automatic" ],
+        "type" : "object"
+      },
+      "DispatchSettingsView" : {
+        "properties" : {
+          "automatic" : {
+            "type" : "boolean"
+          },
+          "baseEarning" : {
+            "type" : "number"
+          },
+          "earningPerKm" : {
+            "type" : "number"
+          },
+          "offerSeconds" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "automatic", "offerSeconds" ],
+        "type" : "object"
+      },
+      "DropOff" : {
+        "description" : "Whom to deliver to. Only from accepting an order until it is delivered.",
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "instructions" : {
+            "type" : "string"
+          },
+          "landmark" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "place" : {
+            "$ref" : "#/components/schemas/GeoPoint"
+          }
+        },
+        "required" : [ "address", "name", "phone" ],
+        "type" : "object"
+      },
+      "DutyRequest" : {
+        "properties" : {
+          "onDuty" : {
+            "type" : "boolean"
+          },
+          "position" : {
+            "$ref" : "#/components/schemas/PlaceRequest",
+            "description" : "Where you start, for picking orders close by"
+          }
+        },
+        "required" : [ "onDuty" ],
+        "type" : "object"
+      },
       "EmailRequest" : {
         "properties" : {
           "email" : {
@@ -982,6 +1201,20 @@
           }
         },
         "required" : [ "email" ],
+        "type" : "object"
+      },
+      "GeoPoint" : {
+        "properties" : {
+          "latitude" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "longitude" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "required" : [ "latitude", "longitude" ],
         "type" : "object"
       },
       "HomeView" : {
@@ -1116,6 +1349,42 @@
           }
         },
         "required" : [ "name" ],
+        "type" : "object"
+      },
+      "LocationRequest" : {
+        "properties" : {
+          "accuracyMetres" : {
+            "maximum" : 99999,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "headingDegrees" : {
+            "maximum" : 360,
+            "minimum" : 0,
+            "type" : "number"
+          },
+          "latitude" : {
+            "maximum" : 90,
+            "minimum" : -90,
+            "type" : "number"
+          },
+          "longitude" : {
+            "maximum" : 180,
+            "minimum" : -180,
+            "type" : "number"
+          },
+          "recordedAt" : {
+            "description" : "When it was measured. Leave out for now.",
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "speedMps" : {
+            "maximum" : 100,
+            "minimum" : 0,
+            "type" : "number"
+          }
+        },
+        "required" : [ "latitude", "longitude" ],
         "type" : "object"
       },
       "LoginRequest" : {
@@ -1511,6 +1780,34 @@
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ],
         "type" : "object"
       },
+      "PageResponsePartnerView" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PartnerView"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ],
+        "type" : "object"
+      },
       "PageResponseProductAdminResponse" : {
         "properties" : {
           "items" : {
@@ -1572,6 +1869,34 @@
           "items" : {
             "items" : {
               "$ref" : "#/components/schemas/PurchaseOrderSummaryResponse"
+            },
+            "type" : "array"
+          },
+          "page" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "size" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "totalItems" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "totalPages" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ],
+        "type" : "object"
+      },
+      "PageResponseStaffAssignment" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StaffAssignment"
             },
             "type" : "array"
           },
@@ -1763,6 +2088,254 @@
         "required" : [ "items", "page", "size", "totalItems", "totalPages" ],
         "type" : "object"
       },
+      "PartnerAssignment" : {
+        "description" : "An order as its delivery partner sees it",
+        "properties" : {
+          "area" : {
+            "description" : "Roughly where it goes",
+            "type" : "string"
+          },
+          "cashToCollect" : {
+            "description" : "Cash to collect. 0 when the order is paid.",
+            "type" : "number"
+          },
+          "codeLocked" : {
+            "description" : "Too many wrong codes: the store has to finish it",
+            "type" : "boolean"
+          },
+          "customer" : {
+            "$ref" : "#/components/schemas/DropOff"
+          },
+          "deliveryTime" : {
+            "$ref" : "#/components/schemas/DeliveryTime"
+          },
+          "distanceKm" : {
+            "type" : "number"
+          },
+          "earning" : {
+            "type" : "number"
+          },
+          "hasPhoto" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "itemCount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "loadKg" : {
+            "type" : "number"
+          },
+          "offerExpiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "orderId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "orderNumber" : {
+            "type" : "string"
+          },
+          "orderStatus" : {
+            "enum" : [ "ORDER_PLACED", "ORDER_CONFIRMED", "PICKING_IN_PROGRESS", "PACKED", "READY_FOR_DISPATCH", "DELIVERY_ASSIGNED", "PICKED_UP", "OUT_FOR_DELIVERY", "ARRIVING_SOON", "DELIVERED", "DELIVERY_FAILED", "RETURNED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "OFFERED", "ACCEPTED", "REJECTED", "EXPIRED", "REASSIGNED", "COMPLETED", "FAILED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "store" : {
+            "$ref" : "#/components/schemas/PickupPlace"
+          }
+        },
+        "required" : [ "area", "cashToCollect", "codeLocked", "deliveryTime", "hasPhoto", "id", "itemCount", "loadKg", "orderId", "orderNumber", "orderStatus", "status", "store" ],
+        "type" : "object"
+      },
+      "PartnerProfile" : {
+        "description" : "A delivery partner as they see themselves",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "keepTracking" : {
+            "description" : "Send positions now",
+            "type" : "boolean"
+          },
+          "licenceExpiresOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "maxActiveDeliveries" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "onDuty" : {
+            "type" : "boolean"
+          },
+          "photo" : {
+            "$ref" : "#/components/schemas/ImageUrls"
+          },
+          "showsEarnings" : {
+            "type" : "boolean"
+          },
+          "vehicle" : {
+            "$ref" : "#/components/schemas/VehicleView"
+          }
+        },
+        "required" : [ "code", "id", "keepTracking", "licenceExpiresOn", "maxActiveDeliveries", "name", "onDuty", "showsEarnings" ],
+        "type" : "object"
+      },
+      "PartnerTermsRequest" : {
+        "properties" : {
+          "licenceExpiresOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "licenceNumber" : {
+            "maxLength" : 30,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "maxActiveDeliveries" : {
+            "description" : "How many orders they may have at once",
+            "format" : "int32",
+            "maximum" : 20,
+            "minimum" : 1,
+            "type" : "integer"
+          },
+          "vehicle" : {
+            "$ref" : "#/components/schemas/VehicleRequest"
+          },
+          "zoneIds" : {
+            "description" : "Leave empty for everywhere",
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "maxItems" : 100,
+            "minItems" : 0,
+            "type" : "array",
+            "uniqueItems" : true
+          }
+        },
+        "required" : [ "licenceExpiresOn", "licenceNumber", "vehicle", "zoneIds" ],
+        "type" : "object"
+      },
+      "PartnerView" : {
+        "description" : "A delivery partner as staff see them",
+        "properties" : {
+          "activeDeliveries" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "hasLicenceDocument" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "licenceExpiresOn" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "licenceNumber" : {
+            "type" : "string"
+          },
+          "maxActiveDeliveries" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "onDuty" : {
+            "type" : "boolean"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "photo" : {
+            "$ref" : "#/components/schemas/ImageUrls"
+          },
+          "position" : {
+            "$ref" : "#/components/schemas/GeoPoint",
+            "description" : "Only while on duty"
+          },
+          "positionAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "registeredAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "ACTIVE", "INACTIVE" ],
+            "type" : "string"
+          },
+          "vehicle" : {
+            "$ref" : "#/components/schemas/VehicleView"
+          },
+          "zoneIds" : {
+            "description" : "Empty means everywhere",
+            "items" : {
+              "format" : "uuid",
+              "type" : "string"
+            },
+            "type" : "array"
+          }
+        },
+        "required" : [ "activeDeliveries", "code", "hasLicenceDocument", "id", "licenceExpiresOn", "licenceNumber", "maxActiveDeliveries", "name", "onDuty", "phone", "registeredAt", "status", "zoneIds" ],
+        "type" : "object"
+      },
+      "PastDelivery" : {
+        "properties" : {
+          "area" : {
+            "type" : "string"
+          },
+          "cashCollected" : {
+            "type" : "number"
+          },
+          "earning" : {
+            "type" : "number"
+          },
+          "endedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "orderNumber" : {
+            "type" : "string"
+          },
+          "reason" : {
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "OFFERED", "ACCEPTED", "REJECTED", "EXPIRED", "REASSIGNED", "COMPLETED", "FAILED", "CANCELLED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "area", "cashCollected", "endedAt", "id", "orderNumber", "status" ],
+        "type" : "object"
+      },
       "PaymentProofRequest" : {
         "properties" : {
           "paymentId" : {
@@ -1803,6 +2376,55 @@
           }
         },
         "required" : [ "amount", "currency", "key", "method", "provider", "providerOrderId" ],
+        "type" : "object"
+      },
+      "Performance" : {
+        "description" : "How a partner did over some days",
+        "properties" : {
+          "accepted" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "averageMinutes" : {
+            "description" : "From picking up to handing over",
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "cashCollected" : {
+            "type" : "number"
+          },
+          "completed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "distanceKm" : {
+            "type" : "number"
+          },
+          "earnings" : {
+            "type" : "number"
+          },
+          "expired" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "failed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "offered" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pending" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rejected" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "required" : [ "accepted", "cashCollected", "completed", "distanceKm", "expired", "failed", "offered", "pending", "rejected" ],
         "type" : "object"
       },
       "PersonalHomeView" : {
@@ -1855,6 +2477,24 @@
         "required" : [ "itemId", "quantity" ],
         "type" : "object"
       },
+      "PickupPlace" : {
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phone" : {
+            "type" : "string"
+          },
+          "place" : {
+            "$ref" : "#/components/schemas/GeoPoint"
+          }
+        },
+        "required" : [ "address", "name", "place" ],
+        "type" : "object"
+      },
       "PictureView" : {
         "properties" : {
           "altText" : {
@@ -1905,6 +2545,22 @@
           }
         },
         "required" : [ "addressId", "deliveryType", "expectedTotal", "paymentMethod" ],
+        "type" : "object"
+      },
+      "PlaceRequest" : {
+        "properties" : {
+          "latitude" : {
+            "maximum" : 90,
+            "minimum" : -90,
+            "type" : "number"
+          },
+          "longitude" : {
+            "maximum" : 180,
+            "minimum" : -180,
+            "type" : "number"
+          }
+        },
+        "required" : [ "latitude", "longitude" ],
         "type" : "object"
       },
       "PreferencesRequest" : {
@@ -2510,6 +3166,26 @@
         "required" : [ "amount", "id", "reason", "requestedAt", "status" ],
         "type" : "object"
       },
+      "RegisterPartnerRequest" : {
+        "properties" : {
+          "fullName" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "phone" : {
+            "example" : "9876543210",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "terms" : {
+            "$ref" : "#/components/schemas/PartnerTermsRequest"
+          }
+        },
+        "required" : [ "fullName", "phone", "terms" ],
+        "type" : "object"
+      },
       "RegisterRequest" : {
         "properties" : {
           "email" : {
@@ -2638,6 +3314,24 @@
         "required" : [ "roles" ],
         "type" : "object"
       },
+      "RoutePoint" : {
+        "properties" : {
+          "at" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "latitude" : {
+            "format" : "double",
+            "type" : "number"
+          },
+          "longitude" : {
+            "format" : "double",
+            "type" : "number"
+          }
+        },
+        "required" : [ "at", "latitude", "longitude" ],
+        "type" : "object"
+      },
       "SimulatedPaymentRequest" : {
         "properties" : {
           "succeed" : {
@@ -2718,6 +3412,84 @@
           }
         },
         "required" : [ "endsAt", "full", "id", "startsAt" ],
+        "type" : "object"
+      },
+      "StaffAssignment" : {
+        "description" : "An assignment as staff see it",
+        "properties" : {
+          "codeConfirmed" : {
+            "type" : "boolean"
+          },
+          "distanceKm" : {
+            "type" : "number"
+          },
+          "earning" : {
+            "type" : "number"
+          },
+          "endReason" : {
+            "type" : "string"
+          },
+          "endedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "hasPhoto" : {
+            "type" : "boolean"
+          },
+          "id" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "loadKg" : {
+            "type" : "number"
+          },
+          "method" : {
+            "enum" : [ "AUTOMATIC", "MANUAL", "REASSIGNMENT" ],
+            "type" : "string"
+          },
+          "offerExpiresAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "offeredAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "orderId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "orderNumber" : {
+            "type" : "string"
+          },
+          "orderStatus" : {
+            "enum" : [ "ORDER_PLACED", "ORDER_CONFIRMED", "PICKING_IN_PROGRESS", "PACKED", "READY_FOR_DISPATCH", "DELIVERY_ASSIGNED", "PICKED_UP", "OUT_FOR_DELIVERY", "ARRIVING_SOON", "DELIVERED", "DELIVERY_FAILED", "RETURNED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "partnerCode" : {
+            "type" : "string"
+          },
+          "partnerId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "partnerName" : {
+            "type" : "string"
+          },
+          "pickedUpAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "respondedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "OFFERED", "ACCEPTED", "REJECTED", "EXPIRED", "REASSIGNED", "COMPLETED", "FAILED", "CANCELLED" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "codeConfirmed", "hasPhoto", "id", "loadKg", "method", "offeredAt", "orderId", "orderNumber", "orderStatus", "partnerCode", "partnerId", "partnerName", "status" ],
         "type" : "object"
       },
       "StaffIssue" : {
@@ -2864,6 +3636,31 @@
         "properties" : {
           "status" : {
             "enum" : [ "DRAFT", "ACTIVE", "INACTIVE" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "status" ],
+        "type" : "object"
+      },
+      "StepRequest" : {
+        "properties" : {
+          "cashCollected" : {
+            "description" : "For DELIVERED, when there is cash to collect",
+            "type" : "boolean"
+          },
+          "code" : {
+            "description" : "For DELIVERED: what the customer reads out from their app",
+            "pattern" : "\\d{4}",
+            "type" : "string"
+          },
+          "reason" : {
+            "description" : "For DELIVERY_FAILED",
+            "maxLength" : 300,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "PICKED_UP", "OUT_FOR_DELIVERY", "ARRIVING_SOON", "DELIVERED", "DELIVERY_FAILED" ],
             "type" : "string"
           }
         },
@@ -3268,6 +4065,89 @@
         "required" : [ "accessToken", "accessTokenExpiresAt", "newAccount", "refreshToken", "sessionExpiresAt", "tokenType", "user" ],
         "type" : "object"
       },
+      "TrackingReply" : {
+        "properties" : {
+          "keepTracking" : {
+            "description" : "False: stop sending positions, there is nothing to deliver",
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "keepTracking" ],
+        "type" : "object"
+      },
+      "TrackingView" : {
+        "description" : "Where an order is",
+        "properties" : {
+          "courier" : {
+            "$ref" : "#/components/schemas/Courier",
+            "description" : "From accepting the order until it is delivered"
+          },
+          "deliveryCode" : {
+            "description" : "The customer says it at the door. Only for them, once the order is on its way.",
+            "type" : "string"
+          },
+          "destination" : {
+            "$ref" : "#/components/schemas/GeoPoint",
+            "description" : "Missing when the address was not placed on the map"
+          },
+          "distanceKm" : {
+            "description" : "What is left of the way to the door",
+            "type" : "number"
+          },
+          "estimatedArrivalAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "finishingAnotherDelivery" : {
+            "type" : "boolean"
+          },
+          "orderId" : {
+            "format" : "uuid",
+            "type" : "string"
+          },
+          "position" : {
+            "$ref" : "#/components/schemas/GeoPoint",
+            "description" : "Not shown while they finish another delivery"
+          },
+          "positionAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "status" : {
+            "enum" : [ "ORDER_PLACED", "ORDER_CONFIRMED", "PICKING_IN_PROGRESS", "PACKED", "READY_FOR_DISPATCH", "DELIVERY_ASSIGNED", "PICKED_UP", "OUT_FOR_DELIVERY", "ARRIVING_SOON", "DELIVERED", "DELIVERY_FAILED", "RETURNED", "CANCELLED" ],
+            "type" : "string"
+          },
+          "store" : {
+            "$ref" : "#/components/schemas/GeoPoint"
+          },
+          "storeName" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "finishingAnotherDelivery", "orderId", "status", "store", "storeName" ],
+        "type" : "object"
+      },
+      "UpdatePartnerRequest" : {
+        "properties" : {
+          "fullName" : {
+            "maxLength" : 120,
+            "minLength" : 0,
+            "pattern" : ".*\\S.*",
+            "type" : "string"
+          },
+          "phone" : {
+            "description" : "Leave out to keep it. A new number signs them out.",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "type" : "string"
+          },
+          "terms" : {
+            "$ref" : "#/components/schemas/PartnerTermsRequest"
+          }
+        },
+        "required" : [ "terms" ],
+        "type" : "object"
+      },
       "UpdateProfileRequest" : {
         "properties" : {
           "fullName" : {
@@ -3486,6 +4366,44 @@
           }
         },
         "required" : [ "availableStock", "discountPercent", "id", "mrp", "name", "sellingPrice", "sku", "soldByWeight", "unit", "unitQuantity" ],
+        "type" : "object"
+      },
+      "VehicleRequest" : {
+        "properties" : {
+          "capacityKg" : {
+            "exclusiveMinimum" : 0,
+            "type" : "number"
+          },
+          "registrationNumber" : {
+            "description" : "Leave out for a bicycle",
+            "example" : "KL07AB1234",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "[A-Za-z0-9 -]*",
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "BICYCLE", "MOTORCYCLE", "SCOOTER", "THREE_WHEELER", "VAN" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "capacityKg", "type" ],
+        "type" : "object"
+      },
+      "VehicleView" : {
+        "properties" : {
+          "capacityKg" : {
+            "type" : "number"
+          },
+          "registrationNumber" : {
+            "type" : "string"
+          },
+          "type" : {
+            "enum" : [ "BICYCLE", "MOTORCYCLE", "SCOOTER", "THREE_WHEELER", "VAN" ],
+            "type" : "string"
+          }
+        },
+        "required" : [ "capacityKg", "type" ],
         "type" : "object"
       },
       "VerifyCodeRequest" : {
@@ -4213,6 +5131,611 @@
         },
         "summary" : "Change a coupon",
         "tags" : [ "Admin: coupons" ]
+      }
+    },
+    "/api/v1/admin/delivery/assign" : {
+      "post" : {
+        "description" : "Takes it from whoever has it now, even when it is on its way. Without a partner, the best one is chosen.",
+        "operationId" : "assignDelivery",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/AssignRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StaffAssignment"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Offer an order to a partner",
+        "tags" : [ "Admin: delivery partners and assignments" ]
+      }
+    },
+    "/api/v1/admin/delivery/assignments" : {
+      "get" : {
+        "operationId" : "assignments",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "OFFERED", "ACCEPTED", "REJECTED", "EXPIRED", "REASSIGNED", "COMPLETED", "FAILED", "CANCELLED" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "partnerId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "orderId",
+          "required" : false,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseStaffAssignment"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Assignments, the newest first",
+        "tags" : [ "Admin: delivery partners and assignments" ]
+      }
+    },
+    "/api/v1/admin/delivery/assignments/{id}/photo" : {
+      "get" : {
+        "operationId" : "deliveryPhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/jpeg" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Admin: delivery partners and assignments" ]
+      }
+    },
+    "/api/v1/admin/delivery/assignments/{id}/route" : {
+      "get" : {
+        "description" : "Kept for 30 days. Each time someone opens it is recorded.",
+        "operationId" : "deliveryRoute",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/RoutePoint"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "The way a partner drove",
+        "tags" : [ "Admin: delivery partners and assignments" ]
+      }
+    },
+    "/api/v1/admin/delivery/orders/{orderId}/candidates" : {
+      "get" : {
+        "description" : "The best comes first. `obstacles` says why someone is not chosen automatically.",
+        "operationId" : "deliveryCandidates",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "orderId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/Candidate"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Who could deliver an order",
+        "tags" : [ "Admin: delivery partners and assignments" ]
+      }
+    },
+    "/api/v1/admin/delivery/partners" : {
+      "get" : {
+        "description" : "`search` matches a name, phone number or partner code.",
+        "operationId" : "partners",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "enum" : [ "ACTIVE", "INACTIVE" ],
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "onDuty",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
+          }
+        }, {
+          "in" : "query",
+          "name" : "search",
+          "required" : false,
+          "schema" : {
+            "maxLength" : 100,
+            "minLength" : 0,
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "maximum" : 10000,
+            "minimum" : 0,
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 20,
+            "format" : "int32",
+            "maximum" : 100,
+            "minimum" : 1,
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponsePartnerView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Find delivery partners",
+        "tags" : [ "Admin: delivery partners and assignments" ]
+      },
+      "post" : {
+        "description" : "Makes their account and a partner code such as DP-0007. They sign in to the delivery app with a code sent to their phone.",
+        "operationId" : "registerPartner",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RegisterPartnerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PartnerView"
+                }
+              }
+            },
+            "description" : "Created"
+          }
+        },
+        "summary" : "Register a delivery partner",
+        "tags" : [ "Admin: delivery partners and assignments" ]
+      }
+    },
+    "/api/v1/admin/delivery/partners/{id}" : {
+      "get" : {
+        "operationId" : "partner",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PartnerView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Admin: delivery partners and assignments" ]
+      },
+      "put" : {
+        "operationId" : "updatePartner",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdatePartnerRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PartnerView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Admin: delivery partners and assignments" ]
+      }
+    },
+    "/api/v1/admin/delivery/partners/{id}/activate" : {
+      "post" : {
+        "operationId" : "activatePartner",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PartnerView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Admin: delivery partners and assignments" ]
+      }
+    },
+    "/api/v1/admin/delivery/partners/{id}/deactivate" : {
+      "post" : {
+        "description" : "Orders they have not collected go back to the store. It is refused while they carry one.",
+        "operationId" : "deactivatePartner",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PartnerView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Stop a partner from working",
+        "tags" : [ "Admin: delivery partners and assignments" ]
+      }
+    },
+    "/api/v1/admin/delivery/partners/{id}/licence-document" : {
+      "get" : {
+        "operationId" : "licenceDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "image/jpeg" : {
+                "schema" : {
+                  "format" : "byte",
+                  "type" : "string"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Admin: delivery partners and assignments" ]
+      },
+      "put" : {
+        "description" : "It is never public, and each time someone opens it is recorded.",
+        "operationId" : "setLicenceDocument",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PartnerView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Upload a picture of the driving licence",
+        "tags" : [ "Admin: delivery partners and assignments" ]
+      }
+    },
+    "/api/v1/admin/delivery/partners/{id}/performance" : {
+      "get" : {
+        "description" : "Both days are included.",
+        "operationId" : "partnerPerformance",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : true,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Performance"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "How a partner did",
+        "tags" : [ "Admin: delivery partners and assignments" ]
+      }
+    },
+    "/api/v1/admin/delivery/partners/{id}/photo" : {
+      "put" : {
+        "operationId" : "setPartnerPhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PartnerView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Set the photo that customers see",
+        "tags" : [ "Admin: delivery partners and assignments" ]
+      }
+    },
+    "/api/v1/admin/delivery/settings" : {
+      "get" : {
+        "operationId" : "dispatchSettings",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DispatchSettingsView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Admin: delivery partners and assignments" ]
+      },
+      "put" : {
+        "operationId" : "changeDispatchSettings",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DispatchSettingsRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DispatchSettingsView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Admin: delivery partners and assignments" ]
       }
     },
     "/api/v1/admin/delivery/zones" : {
@@ -5103,7 +6626,7 @@
     },
     "/api/v1/admin/orders/{id}/delivery-status" : {
       "post" : {
-        "description" : "The invoice is issued when the order goes out. For cash on delivery, DELIVERED means the cash was received.",
+        "description" : "For when the delivery partner cannot do it in the app. The invoice is issued when the order goes out. For cash on delivery, DELIVERED means the cash was received.",
         "operationId" : "reportDelivery",
         "parameters" : [ {
           "in" : "path",
@@ -7256,6 +8779,316 @@
         "tags" : [ "Customer" ]
       }
     },
+    "/api/v1/delivery/assignments" : {
+      "get" : {
+        "operationId" : "myAssignments",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/PartnerAssignment"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Offers to answer and orders to deliver",
+        "tags" : [ "Delivery partner app" ]
+      }
+    },
+    "/api/v1/delivery/assignments/{id}/accept" : {
+      "post" : {
+        "description" : "The customer's name, number and address follow. Fails when the offer ran out or went to someone else.",
+        "operationId" : "acceptAssignment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PartnerAssignment"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Accept an offer",
+        "tags" : [ "Delivery partner app" ]
+      }
+    },
+    "/api/v1/delivery/assignments/{id}/photo" : {
+      "post" : {
+        "description" : "Optional, while the order is on its way. A new one replaces the last. Only the store sees it.",
+        "operationId" : "addDeliveryPhoto",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "multipart/form-data" : {
+              "schema" : {
+                "properties" : {
+                  "file" : {
+                    "format" : "binary",
+                    "type" : "string"
+                  }
+                },
+                "required" : [ "file" ],
+                "type" : "object"
+              }
+            }
+          }
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PartnerAssignment"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Add a photo of the delivery",
+        "tags" : [ "Delivery partner app" ]
+      }
+    },
+    "/api/v1/delivery/assignments/{id}/reject" : {
+      "post" : {
+        "description" : "The order goes to someone else.",
+        "operationId" : "declineAssignment",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeclineRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PartnerAssignment"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Decline an offer",
+        "tags" : [ "Delivery partner app" ]
+      }
+    },
+    "/api/v1/delivery/assignments/{id}/status" : {
+      "post" : {
+        "description" : "DELIVERED needs the customer's code, and `cashCollected` if they had to pay. After five wrong codes the store has to finish the delivery.",
+        "operationId" : "reportStep",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/StepRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PartnerAssignment"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Report the next step",
+        "tags" : [ "Delivery partner app" ]
+      }
+    },
+    "/api/v1/delivery/day" : {
+      "get" : {
+        "description" : "Today unless you name another. Earnings are there if the store pays by delivery.",
+        "operationId" : "deliveryDay",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "date",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/DeliveryDay"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "What you delivered on one day",
+        "tags" : [ "Delivery partner app" ]
+      }
+    },
+    "/api/v1/delivery/duty" : {
+      "put" : {
+        "description" : "Ending it gives orders you have not collected back to the store. It is refused while you carry an order.",
+        "operationId" : "duty",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DutyRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PartnerProfile"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Start or end work",
+        "tags" : [ "Delivery partner app" ]
+      }
+    },
+    "/api/v1/delivery/location" : {
+      "post" : {
+        "description" : "Every few seconds, only from accepting an order until it is delivered.",
+        "operationId" : "sendLocation",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LocationRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrackingReply"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Send where you are",
+        "tags" : [ "Delivery partner app" ]
+      }
+    },
+    "/api/v1/delivery/me" : {
+      "get" : {
+        "operationId" : "partnerProfile",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PartnerProfile"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "tags" : [ "Delivery partner app" ]
+      }
+    },
+    "/api/v1/delivery/{orderId}/tracking" : {
+      "get" : {
+        "description" : "For the customer who ordered, and for staff who manage deliveries. To hear about each change, open a WebSocket at /api/v1/live/tracking and send {\"token\": \"<access token>\", \"orderId\": \"<id>\"}. It answers with this same object, now and after every change.",
+        "operationId" : "trackDelivery",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "orderId",
+          "required" : true,
+          "schema" : {
+            "format" : "uuid",
+            "type" : "string"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TrackingView"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Follow a delivery",
+        "tags" : [ "Orders" ]
+      }
+    },
     "/api/v1/home" : {
       "get" : {
         "description" : "Banners, categories, today's offers and best sellers.",
@@ -7298,6 +9131,29 @@
         } ],
         "summary" : "My part of the home page",
         "tags" : [ "Shop" ]
+      }
+    },
+    "/api/v1/notifications/device" : {
+      "put" : {
+        "description" : "Until this session ends. Send it again after each sign-in.",
+        "operationId" : "registerDevice",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/DeviceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "204" : {
+            "description" : "No Content"
+          }
+        },
+        "summary" : "Send push messages to this phone",
+        "tags" : [ "Push messages" ]
       }
     },
     "/api/v1/orders" : {

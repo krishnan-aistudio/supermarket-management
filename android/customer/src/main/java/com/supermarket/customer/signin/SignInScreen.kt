@@ -16,15 +16,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -32,7 +29,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import com.supermarket.core.design.ActionButton
@@ -40,10 +36,13 @@ import com.supermarket.core.design.BackBar
 import com.supermarket.core.design.ErrorNote
 import com.supermarket.core.design.PlainButton
 import com.supermarket.core.design.ShopField
-import com.supermarket.customer.common.FormState
-import com.supermarket.customer.common.phoneNumber
-import com.supermarket.customer.common.shopViewModel
-import kotlinx.coroutines.delay
+import com.supermarket.core.ui.CODE_LENGTH
+import com.supermarket.core.ui.CodeField
+import com.supermarket.core.ui.FormState
+import com.supermarket.core.ui.PhoneField
+import com.supermarket.core.ui.countdown
+import com.supermarket.core.ui.phoneNumber
+import com.supermarket.core.ui.shopViewModel
 
 @Composable
 fun SignInScreen(setPassword: Boolean, onBack: () -> Unit, onDone: () -> Unit) {
@@ -170,32 +169,6 @@ private fun NameStep(form: FormState, model: SignInViewModel, onSkip: () -> Unit
 }
 
 @Composable
-private fun PhoneField(value: String, onChange: (String) -> Unit, error: String?, onDone: () -> Unit) {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    ShopField(
-        "Mobile number", value, onChange, Modifier.focusRequester(focus).semantics { contentType = ContentType.PhoneNumber }, error,
-        keyboard = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Done),
-        actions = KeyboardActions(onDone = { onDone() }),
-        maxLength = 20,
-    )
-}
-
-@Composable
-fun CodeField(value: String, onChange: (String) -> Unit, onDone: () -> Unit) {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-    ShopField(
-        "6-digit code", value, { onChange(it.filter(Char::isDigit)) },
-        Modifier.focusRequester(focus).semantics { contentType = ContentType.SmsOtpCode },
-        keyboard = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done),
-        actions = KeyboardActions(onDone = { onDone() }),
-        maxLength = CODE_LENGTH,
-        textStyle = MaterialTheme.typography.titleLarge.copy(letterSpacing = 8.sp),
-    )
-}
-
-@Composable
 fun PasswordField(
     label: String,
     value: String,
@@ -212,19 +185,4 @@ fun PasswordField(
     )
 }
 
-/** Seconds left until a new code may be asked for. Starts again for each [key]. */
-@Composable
-private fun countdown(seconds: Long, key: String): Long {
-    val end = rememberSaveable(key) { System.currentTimeMillis() + seconds * 1000 }
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(end) {
-        while (now < end) {
-            delay(500)
-            now = System.currentTimeMillis()
-        }
-    }
-    return ((end - now + 999) / 1000).coerceAtLeast(0)
-}
-
-const val CODE_LENGTH = 6
 const val MIN_PASSWORD = 8

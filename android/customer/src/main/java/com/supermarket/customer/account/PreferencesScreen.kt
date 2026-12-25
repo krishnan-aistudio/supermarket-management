@@ -33,11 +33,11 @@ import com.supermarket.core.design.ErrorNote
 import com.supermarket.core.design.Notice
 import com.supermarket.core.design.ShopField
 import com.supermarket.core.design.Skeleton
-import com.supermarket.customer.common.Load
-import com.supermarket.customer.common.Submission
-import com.supermarket.customer.common.jsonSaver
-import com.supermarket.customer.common.load
-import com.supermarket.customer.common.shopViewModel
+import com.supermarket.core.ui.Load
+import com.supermarket.core.ui.Submission
+import com.supermarket.core.ui.jsonSaver
+import com.supermarket.core.ui.load
+import com.supermarket.core.ui.shopViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
