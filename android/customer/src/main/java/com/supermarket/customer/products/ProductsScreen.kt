@@ -60,9 +60,9 @@ import com.supermarket.core.design.CheckRow
 import com.supermarket.core.design.Notice
 import com.supermarket.core.design.ShopField
 import com.supermarket.core.design.ShopIcon
+import com.supermarket.core.ui.shopViewModel
 import com.supermarket.customer.common.ProductTile
 import com.supermarket.customer.common.TileSkeleton
-import com.supermarket.customer.common.shopViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

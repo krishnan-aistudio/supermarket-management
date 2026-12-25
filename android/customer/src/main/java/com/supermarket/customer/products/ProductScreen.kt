@@ -1,7 +1,7 @@
 package com.supermarket.customer.products
 
-import androidx.compose.foundation.border
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +43,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.supermarket.core.api.Brand
-import com.supermarket.core.api.Picture as PictureInfo
 import com.supermarket.core.api.Product
 import com.supermarket.core.api.ProductCard
 import com.supermarket.core.api.ShopApi
@@ -52,25 +51,26 @@ import com.supermarket.core.design.BackBar
 import com.supermarket.core.design.Notice
 import com.supermarket.core.design.Skeleton
 import com.supermarket.core.design.shopColors
+import com.supermarket.core.ui.Load
+import com.supermarket.core.ui.label
+import com.supermarket.core.ui.load
+import com.supermarket.core.ui.longDate
+import com.supermarket.core.ui.quantity
+import com.supermarket.core.ui.rupees
+import com.supermarket.core.ui.shopViewModel
+import com.supermarket.core.ui.unitPrice
 import com.supermarket.customer.cart.CartButton
 import com.supermarket.customer.common.FoodMark
-import com.supermarket.customer.common.Load
 import com.supermarket.customer.common.OfferTag
 import com.supermarket.customer.common.Picture
 import com.supermarket.customer.common.Price
 import com.supermarket.customer.common.ProductRail
-import com.supermarket.customer.common.label
-import com.supermarket.customer.common.load
-import com.supermarket.customer.common.longDate
-import com.supermarket.customer.common.quantity
-import com.supermarket.customer.common.rupees
-import com.supermarket.customer.common.shopViewModel
-import com.supermarket.customer.common.unitPrice
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import com.supermarket.core.api.Picture as PictureInfo
 
 data class ProductState(val product: Load<Product> = Load.Busy, val sku: String? = null, val similar: List<ProductCard> = emptyList()) {
     val variant: Variant? get() = product.ready?.variants?.run { find { it.sku == sku } ?: firstOrNull() }

@@ -39,11 +39,11 @@ import com.supermarket.core.design.Notice
 import com.supermarket.core.design.PlainButton
 import com.supermarket.core.design.Skeleton
 import com.supermarket.core.design.shopColors
-import com.supermarket.customer.common.Load
-import com.supermarket.customer.common.Submission
-import com.supermarket.customer.common.load
-import com.supermarket.customer.common.phoneNumber
-import com.supermarket.customer.common.shopViewModel
+import com.supermarket.core.ui.Load
+import com.supermarket.core.ui.Submission
+import com.supermarket.core.ui.load
+import com.supermarket.core.ui.phoneNumber
+import com.supermarket.core.ui.shopViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

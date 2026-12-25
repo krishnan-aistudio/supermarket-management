@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.supermarket.core.api.Cart
 import com.supermarket.core.api.Order
 import com.supermarket.core.design.shopColors
-import com.supermarket.customer.common.rupees
+import com.supermarket.core.ui.rupees
 
 @Composable
 fun Totals(cart: Cart, totalLabel: String, modifier: Modifier = Modifier) {

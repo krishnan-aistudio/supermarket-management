@@ -5,8 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.supermarket.core.api.ApiClient
 import com.supermarket.core.api.Home
 import com.supermarket.core.api.PersonalHome
-import com.supermarket.customer.common.Load
-import com.supermarket.customer.common.load
+import com.supermarket.core.ui.Load
+import com.supermarket.core.ui.load
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

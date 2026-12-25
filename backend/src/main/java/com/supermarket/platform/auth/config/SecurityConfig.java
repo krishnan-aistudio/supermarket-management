@@ -68,7 +68,11 @@ class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.POST, PUBLIC_AUTH).permitAll()
+                        // Driving licences and photos of doors. Staff read them through the API.
+                        .requestMatchers("/media/private/**").denyAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_SHOP).permitAll()
+                        // Browsers cannot send a header with a WebSocket, so the token is its first message.
+                        .requestMatchers(HttpMethod.GET, "/api/v1/live/**").permitAll()
                         // Proves itself with a signature instead.
                         .requestMatchers(HttpMethod.POST, "/api/v1/payments/webhook").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()

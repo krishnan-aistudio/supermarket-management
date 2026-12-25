@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -23,10 +24,12 @@ import com.supermarket.core.api.CartCoupon
 import com.supermarket.core.api.CartDelivery
 import com.supermarket.core.api.CartLine
 import com.supermarket.core.api.CheckoutOptions
+import com.supermarket.core.api.Courier
 import com.supermarket.core.api.DeliveryDay
 import com.supermarket.core.api.DeliverySlot
 import com.supermarket.core.api.DeliveryTime
 import com.supermarket.core.api.DeliveryType
+import com.supermarket.core.api.GeoPoint
 import com.supermarket.core.api.Issue
 import com.supermarket.core.api.IssueStatus
 import com.supermarket.core.api.IssueType
@@ -45,11 +48,18 @@ import com.supermarket.core.api.PaymentStatus
 import com.supermarket.core.api.PersonalHome
 import com.supermarket.core.api.ReorderResult
 import com.supermarket.core.api.TimelineEntry
+import com.supermarket.core.api.Tracking
+import com.supermarket.core.api.VehicleType
+import com.supermarket.core.api.apiJson
 import com.supermarket.core.design.SupermarketTheme
-import com.supermarket.customer.common.LocalClient
+import com.supermarket.core.ui.LocalClient
 import com.supermarket.customer.orders.RazorpayPage
 import java.time.Instant
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import mockwebserver3.MockResponse
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -62,7 +72,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** From the cart to the invoice, with the real screens, view models and API client. */
-@OptIn(ExperimentalTestApi::class)
+@OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
 @Config(application = android.app.Application::class, qualifiers = "w411dp-h891dp-xhdpi")
 class OrderingTest {
@@ -299,6 +309,44 @@ class OrderingTest {
         assertEquals("application/pdf", intent.type)
         val text = compose.activity.contentResolver.openInputStream(intent.data!!)!!.use { it.readBytes().decodeToString() }
         assertEquals("%PDF-1.7", text)
+    }
+
+    @Test
+    fun `an order on its way shows the partner, the way left and the delivery code`() {
+        order = placed.copy(status = OrderStatus.OUT_FOR_DELIVERY, canCancel = false)
+        var tracking = Tracking(
+            "o1", OrderStatus.OUT_FOR_DELIVERY, "Test Store", GeoPoint(9.97, 76.27), GeoPoint(9.99, 76.29),
+            Courier("Rahul Das", "+919876500001", vehicleType = VehicleType.SCOOTER, registrationNumber = "KL07AB1234"),
+            GeoPoint(9.98, 76.28), "2026-12-25T10:00:00Z", distanceKm = 2.4, estimatedArrivalAt = "2026-12-25T10:30:00Z", deliveryCode = "4821",
+        )
+        shop.answers["GET /api/v1/delivery/o1/tracking"] = { shop.ok(tracking) }
+        val hello = CompletableDeferred<String>()
+        lateinit var server: WebSocket
+        shop.answers["GET /api/v1/live/tracking"] = {
+            MockResponse.Builder().webSocketUpgrade(object : WebSocketListener() {
+                override fun onMessage(webSocket: WebSocket, text: String) {
+                    server = webSocket
+                    hello.complete(text)
+                }
+            }).build()
+        }
+        openOrder()
+        see("2.4 km to go")
+        see("4821")
+        see("Scooter, KL07AB1234")
+        compose.onNodeWithText("Call").performScrollTo().performClick()
+        assertEquals("tel:+919876500001", shadowOf(compose.activity).nextStartedActivity.dataString)
+
+        until { hello.isCompleted }
+        assertEquals("""{"token":"access","orderId":"o1"}""", hello.getCompleted())
+        server.send(apiJson.encodeToString(tracking.copy(distanceKm = 0.8)))
+        see("0.8 km to go")
+
+        order = delivered
+        tracking = Tracking("o1", OrderStatus.DELIVERED, "Test Store", GeoPoint(9.97, 76.27))
+        server.send(apiJson.encodeToString(tracking))
+        until { compose.onAllNodesWithText("4821").fetchSemanticsNodes().isEmpty() }
+        see("Report a problem")
     }
 
     @Test

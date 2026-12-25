@@ -31,7 +31,12 @@ class S3ObjectStorage implements ObjectStorage, DisposableBean {
     @Override
     public void put(String key, byte[] content, String contentType) {
         s3.putObject(request -> request.bucket(bucket).key(key).contentType(contentType)
-                .cacheControl("public, max-age=31536000, immutable"), RequestBody.fromBytes(content));
+                .cacheControl(key.startsWith(PRIVATE) ? "private, no-store" : "public, max-age=31536000, immutable"), RequestBody.fromBytes(content));
+    }
+
+    @Override
+    public byte[] get(String key) {
+        return s3.getObjectAsBytes(request -> request.bucket(bucket).key(key)).asByteArray();
     }
 
     @Override

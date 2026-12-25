@@ -33,6 +33,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.supermarket.core.design.ShopIcon
 import com.supermarket.core.design.shopColors
+import com.supermarket.core.ui.shopViewModel
 import com.supermarket.customer.account.AccountScreen
 import com.supermarket.customer.account.AddressEditorScreen
 import com.supermarket.customer.account.AddressesScreen
@@ -43,7 +44,6 @@ import com.supermarket.customer.cart.CartAccess
 import com.supermarket.customer.cart.CartScreen
 import com.supermarket.customer.cart.CheckoutScreen
 import com.supermarket.customer.cart.LocalCartAccess
-import com.supermarket.customer.common.shopViewModel
 import com.supermarket.customer.home.CategoriesScreen
 import com.supermarket.customer.home.HomeScreen
 import com.supermarket.customer.orders.OrderScreen
@@ -81,14 +81,22 @@ private enum class Tab(val route: Any, val label: String, @param:DrawableRes val
     ACCOUNT(AccountRoute, "Account", CoreR.drawable.ic_user),
 }
 
+/** @param openOrder an order to show at once, because someone tapped a message about it */
 @Composable
-fun CustomerNavigation() {
+fun CustomerNavigation(openOrder: String? = null, onOpened: () -> Unit = {}) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val tab = Tab.entries.find { entry?.destination?.hasRoute(it.route::class) == true }
     val back: () -> Unit = { nav.popBackStack() }
     val openProduct: (String) -> Unit = { nav.navigate(ProductRoute(it)) }
     val openSearch: () -> Unit = { nav.navigate(SearchRoute()) }
+
+    LaunchedEffect(openOrder) {
+        if (openOrder != null) {
+            nav.navigate(OrderRoute(openOrder)) { launchSingleTop = true }
+            onOpened()
+        }
+    }
 
     // Made here, above the screens, so that they all share it.
     val basket = shopViewModel { BasketViewModel(it) }

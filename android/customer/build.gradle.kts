@@ -12,6 +12,8 @@ val local = Properties().apply {
 }
 fun setting(name: String): String? = (findProperty(name) as String?) ?: local.getProperty(name)
 
+@Suppress("UNCHECKED_CAST")
+val firebase = (rootProject.extra["firebaseValues"] as (String) -> Map<String, String>)("com.supermarket.customer")
 val mapsApiKey = setting("mapsApiKey").orEmpty()
 
 android {
@@ -23,10 +25,11 @@ android {
         applicationId = "com.supermarket.customer"
         minSdk = 26
         targetSdk = 37
-        versionCode = 2
-        versionName = "0.3.0"
+        versionCode = 3
+        versionName = "0.4.0"
         manifestPlaceholders["mapsApiKey"] = mapsApiKey
         buildConfigField("boolean", "HAS_MAPS", mapsApiKey.isNotEmpty().toString())
+        firebase.forEach { (name, value) -> resValue("string", name, value) }
     }
     signingConfigs.getByName("debug") {
         // The same key everywhere, so that a new test build installs over the last one. It is public: never use it for a release.
@@ -48,6 +51,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        resValues = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -60,11 +64,8 @@ dependencies {
     implementation(project(":core"))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.navigation.compose)
-    implementation(libs.androidx.lifecycle.viewmodel.compose)
-    implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.coil.compose)
     implementation(libs.coil.okhttp)
-    implementation(libs.maps.compose)
     implementation(libs.razorpay.checkout)
     constraints {
         // Razorpay asks for the "latest" version of this part, which would change under our feet.

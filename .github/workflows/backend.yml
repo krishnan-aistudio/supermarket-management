@@ -23,6 +23,12 @@ jobs:
           cache: maven
       - run: mvn -B verify
         working-directory: backend
+      # Shows what to commit when the API changed, so that nobody has to run the tests at home to find out.
+      - if: failure()
+        run: |
+          mvn -B -q verify -Dit.test=ApiDocumentIT -Dtest=None -Dsurefire.failIfNoSpecifiedTests=false -DupdateApiDocument=true || true
+          git diff -- ../docs/openapi.json
+        working-directory: backend
       # Kept as a file, so that nobody has to build it again to run it.
       - run: |
           docker build -t localhost/supermarket-backend backend

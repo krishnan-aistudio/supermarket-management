@@ -103,7 +103,7 @@ public class FulfilmentService {
     }
 
     /**
-     * Steps outside the store. In Phase 4 the delivery partner's app reports these; staff can always do it for them.
+     * Steps from the store to the door. The delivery partner's app reports these; staff can always do it for them.
      *
      * @param restock for RETURNED: whether the goods are fit to be sold again
      */

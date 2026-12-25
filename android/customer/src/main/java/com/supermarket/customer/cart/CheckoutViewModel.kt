@@ -12,10 +12,10 @@ import com.supermarket.core.api.Order
 import com.supermarket.core.api.PaymentMethod
 import com.supermarket.core.api.PlaceOrderRequest
 import com.supermarket.core.api.ShopApi
-import com.supermarket.customer.common.Load
-import com.supermarket.customer.common.Submission
-import com.supermarket.customer.common.load
-import com.supermarket.customer.common.rupees
+import com.supermarket.core.ui.Load
+import com.supermarket.core.ui.Submission
+import com.supermarket.core.ui.load
+import com.supermarket.core.ui.rupees
 import java.util.UUID
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async

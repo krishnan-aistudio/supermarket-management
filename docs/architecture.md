@@ -27,8 +27,8 @@ database transaction; split into services it would be a distributed one, and ove
 out. The module rules below keep the option of splitting something out later.
 
 **Several copies can run at once.** The API keeps nothing in memory between requests. Sessions are in PostgreSQL; codes
-and rate limits are in Redis. For live tracking in Phase 4, Redis pub/sub will carry each location to whichever copy
-holds the customer's WebSocket.
+and rate limits are in Redis. For live tracking, Redis pub/sub tells every copy which order has news, and
+the copy that holds the customer's WebSocket sends it on.
 
 **PostgreSQL is the source of truth, and enforces the rules that matter most.** Redis holds only data we can lose.
 
@@ -36,11 +36,11 @@ holds the customer's WebSocket.
 
 ```
 supermarket-platform/
-├── backend/                     Phases 1 to 3
+├── backend/                     Phases 1 to 4
 │   ├── src/main/java/com/supermarket/platform/
 │   │   ├── common/              Errors, paging, rate limits, validation, request ids
 │   │   ├── audit/               Audit trail
-│   │   ├── notification/        SMS and email providers
+│   │   ├── notification/        SMS, email and push messages
 │   │   ├── user/                Users, roles, permissions
 │   │   ├── customer/            Preferences and address book
 │   │   ├── auth/                Codes, passwords, sessions, tokens, security rules
@@ -51,29 +51,30 @@ supermarket-platform/
 │   │   ├── inventory/           Stock, batches and expiry, suppliers, purchase orders
 │   │   ├── delivery/            Zones, fees and time slots
 │   │   ├── marketing/           Coupons
+│   │   ├── dispatch/            Delivery partners, assignment, hand-over, live tracking
 │   │   ├── payment/             Payments, refunds, Razorpay and the pretend gateway
 │   │   ├── cart/                Cart, prices and totals
 │   │   ├── order/               Checkout, orders, packing, invoices, complaints
 │   │   ├── storefront/          What shoppers see: home, search, filters, recommendations
 │   │   └── demo/                Sample shop for development
-│   ├── src/main/resources/db/migration/   Flyway, V1 to V12
+│   ├── src/main/resources/db/migration/   Flyway, V1 to V13
 │   ├── src/test/                Unit, architecture and integration tests
 │   └── Dockerfile
 ├── docs/                        This file, the database diagrams and their generator
 ├── compose.yaml                 The development stack
 │
 ├── web/                         One npm workspace
-│   ├── customer/                Phases 2 and 3: React, Tailwind, React Query. Served by nginx
+│   ├── customer/                Phases 2 to 4: React, Tailwind, React Query. Served by nginx
 │   ├── shared/                  API client, session, and types generated from docs/openapi.json
 │   └── admin/                   Planned, Phase 5. Includes packing and, in Phase 6, the till
 ├── android/                     One Gradle build
-│   ├── customer/                Phases 2 and 3: Compose, one view model per screen
-│   ├── core/                    API client, session, colours and components
-│   └── delivery/                Planned, Phase 4
+│   ├── customer/                Phases 2 to 4: Compose, one view model per screen
+│   ├── core/                    API client, session, tracking, push messages, colours and components
+│   └── delivery/                The delivery partner app
 └── infra/                       Planned, Phase 7: cloud definitions, backups, dashboards
 ```
 
-New backend modules will be `pos` and `report` (6). `delivery` grows in Phase 4 and `marketing` in Phase 6.
+New backend modules will be `pos` and `report` (6). `marketing` grows in Phase 6.
 
 ## Inside a module
 
@@ -135,7 +136,12 @@ stateDiagram-v2
     ORDER_CONFIRMED --> PICKING_IN_PROGRESS
     PICKING_IN_PROGRESS --> PACKED: stock taken out
     PACKED --> READY_FOR_DISPATCH
-    READY_FOR_DISPATCH --> OUT_FOR_DELIVERY: invoice written
+    READY_FOR_DISPATCH --> DELIVERY_ASSIGNED: a partner accepts
+    DELIVERY_ASSIGNED --> READY_FOR_DISPATCH: given back
+    DELIVERY_ASSIGNED --> PICKED_UP: invoice written
+    PICKED_UP --> OUT_FOR_DELIVERY
+    OUT_FOR_DELIVERY --> ARRIVING_SOON: within 500 m
+    ARRIVING_SOON --> DELIVERED: customer's code
     OUT_FOR_DELIVERY --> DELIVERED
     OUT_FOR_DELIVERY --> DELIVERY_FAILED
     DELIVERY_FAILED --> RETURNED: stock put back
@@ -164,6 +170,54 @@ Known gaps: the Razorpay connection was tested against a stand-in, not a real ac
 refunds after the invoice, no offering of substitutes while packing, and no opening hours for express delivery. Offers such as
 "buy one, get one" are Phase 6.
 
+## Delivering
+
+An order that is ready is offered to one partner at a time. Express orders go out at once, and orders for a time slot 45
+minutes before it starts.
+
+- **Who is asked:** the partner who can be at the door soonest, counting the way to the store, the deliveries they already
+  have, and the speed of their vehicle. Someone is left out when they are off duty, work in another zone, have enough
+  deliveries, lack the room for the weight, or have a licence that ran out. Distances are straight lines times a factor for
+  roads, so no routing service is needed, and arrival times are estimates.
+- **Who answers:** the partner has 60 seconds. Then, or after a "no", the next one is asked, and nobody twice within 15
+  minutes. Staff can choose someone themselves at any time, also for an order that somebody else has.
+- **One order, one partner.** A unique index allows one offered or accepted assignment per order, whatever two people do at
+  the same moment.
+- **The delivery code** is four digits that only the customer sees, once the order is on its way. It is worked out from a
+  secret and the assignment, so it is stored nowhere. After five wrong tries only the store can finish the delivery.
+
+### Live tracking
+
+```mermaid
+sequenceDiagram
+    participant P as Partner's phone
+    participant A as API, any copy
+    participant R as Redis
+    participant B as API, the copy with the customer
+    participant C as Customer
+    C->>B: WebSocket, then token and order number
+    B->>C: status, partner, position, arrival time
+    P->>A: position, every 5 seconds
+    A->>R: this order has news
+    R->>B: this order has news
+    B->>C: status, partner, position, arrival time
+    A-->>P: keep sending, or stop
+```
+
+- **Positions are sent only from accepting an order until it is delivered.** The app shows a notification all that time. The
+  server's reply to each position says whether to go on, and the app stops when the order is delivered, when the partner goes
+  off duty and when it is signed out. The server refuses positions from anyone off duty.
+- **Who sees what:** a customer sees the partner of their own order, and not while that partner is at another customer's door.
+  A partner sees a customer's name, number and address only from accepting the order until it is delivered; the offer shows
+  just the area. Going off duty erases the last position, and routes are deleted after 30 days.
+- **The access token travels in the first WebSocket message,** not in the address, because addresses end up in logs.
+- **Without a WebSocket** the website asks every 30 seconds and the app every 5 instead, so a strict network only makes it slower.
+- **Licence documents and delivery photos are private.** They are stored under `private/`, which is never served as a file, and
+  staff read them through the API. With S3, deny public access to `private/*` in the bucket's policy.
+
+Known gaps: routes and times do not know about traffic. The website shows changes while it is open, but sends no browser
+notifications. An order that is cancelled after it was given back by a partner keeps its invoice until credit notes exist.
+
 ## The apps
 
 - **One address for the website and API.** nginx serves the pages and passes `/api` and `/media` to the backend, so
@@ -172,7 +226,12 @@ refunds after the invoice, no offering of substitutes while packing, and no open
   token works once. The website keeps tokens in the browser's local storage, which is why the policy above forbids
   foreign scripts. Android encrypts them with a key in the Android Keystore and leaves them out of backups.
 - **Filters live in the address bar** on the website, so lists can be shared and the back button works.
-- **Position** is asked for only when a customer taps "Use where I am now".
+- **Position** is asked for in the shopping app only when a customer taps "Use where I am now", and in the delivery app when a
+  partner goes online.
+- **Push messages** need a Firebase project. Without one, both apps still show everything while they are open: the delivery
+  app asks for new offers every 5 seconds and makes a sound.
+- **Maps** need a Google Maps key. Without one, the way is drawn as a line with the distance and arrival time. Directions open
+  in the Google Maps app either way.
 
 - **The payment page is the only outside script** the website allows, and only from Razorpay's addresses.
 
@@ -193,7 +252,7 @@ Two choices worth knowing:
 - **Prices include GST**, as MRP does in India. `tax_total` is the part of the price that is tax, not an addition to it.
 - **Tables carry a `store_id`** where a second branch would need it. One store works without any extra effort.
 
-`CANCELLED` was added to the specified order statuses, because orders can be cancelled or rejected. The 53 tables are the
+`CANCELLED` was added to the specified order statuses, because orders can be cancelled or rejected. The 55 tables are the
 33 in the specification plus the join, line-item and support tables they need. See [database.md](database.md).
 
 ## API conventions

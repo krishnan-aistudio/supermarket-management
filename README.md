@@ -2,9 +2,9 @@
 
 Supermarket management and grocery delivery: online ordering, stock, billing, and a delivery fleet with live tracking.
 
-**Status: Phase 3 of 7.** Customers can fill a cart, check out, pay by UPI, card or cash, and follow, cancel, repeat or
-complain about an order, on the website and in the Android app. Staff confirm, pack and refund orders through the API until
-the admin website in Phase 5. Delivery partners and live tracking are Phase 4.
+**Status: Phase 4 of 7.** Customers can shop, pay, and follow their delivery live, on the website and in the Android app.
+Delivery partners have an Android app of their own. Staff manage orders and partners through the API until the admin website
+in Phase 5.
 
 - [Architecture](docs/architecture.md)
 - [Database diagrams](docs/database.md)
@@ -23,7 +23,7 @@ You need Docker.
 
 With `DEMO_DATA=true`, an empty database is filled with 61 sample products, stock, banners and a customer with past
 orders. Sign in as that customer with the mobile number 9876543210. The sample shop delivers to PIN codes 682001 to 682040,
-and the coupon `NILA10` works there. Payments are pretended: you choose whether each one works.
+and the coupon `NILA10` works there. The sample delivery partner is Rahul Das, mobile 9876500001. Payments are pretended: you choose whether each one works.
 
 In development no SMS is sent. Codes appear in the log: `docker compose logs backend | grep "code for"`.
 Emails appear at http://localhost:8025.
@@ -47,17 +47,19 @@ GitHub builds and tests every change. The newest files from `main` are on the
 
 | File | What it is |
 |---|---|
-| `supermarket-customer.apk` | The Android app, for testing |
+| `supermarket-customer.apk` | The shopping app for Android, for testing |
+| `supermarket-delivery.apk` | The delivery partner app for Android, for testing |
 | `supermarket-website.zip` | The website, ready for a web server |
 | `supermarket-backend.jar` | The backend, for Java 21 |
 | `supermarket-backend-image.tar.gz`, `supermarket-website-image.tar.gz` | Both as Docker images, see [Run it](#run-it) |
 
-### Try the app on a phone with a Windows computer
+### Try the apps on a phone with a Windows computer
 
 1. Start the backend as described above.
 2. Install adb: `winget install Google.PlatformTools`, then open a new terminal.
 3. On the phone, turn on **USB debugging** in Developer options. Connect the cable and accept the question on the phone.
-4. In the folder with the download, run `adb install -r supermarket-customer.apk`
+4. In the folder with the download, run `adb install -r supermarket-customer.apk`,
+   and the same with `supermarket-delivery.apk`
 5. Run `adb reverse tcp:8080 tcp:8080`, which lets the phone reach the backend on the computer. Repeat it each time you
    connect the cable.
 
@@ -96,14 +98,14 @@ npm test
 npm run lint
 ```
 
-## Work on the Android app
+## Work on the Android apps
 
 Open the `android` folder in Android Studio, or use Java 21 and the Android SDK from the command line:
 
 ```
 cd android
 ./gradlew testDebugUnitTest
-./gradlew :customer:installDebug
+./gradlew :customer:installDebug :delivery:installDebug
 ```
 
 The debug build looks for the backend at `10.0.2.2:8080`, which is your computer as the emulator sees it. For a real
@@ -131,10 +133,27 @@ Nobody can order until there is a delivery zone. All of these are in the API doc
 | See new orders | `GET /orders`, filtered by status, date or payment |
 | Accept, or refuse | `POST /orders/{id}/confirm`, `POST /orders/{id}/cancel` |
 | Pick and pack | `POST /orders/{id}/start-picking`, `/pack` with what was missing, `/ready` |
-| Deliver, until Phase 4 | `POST /orders/{id}/delivery-status` |
+| Deliver | Happens by itself once it is ready, see below. By hand: `POST /delivery/assign` |
+| Finish a delivery for a partner | `POST /orders/{id}/delivery-status` |
 | Print the invoice | `GET /orders/{id}/invoice`, once the goods have left the store |
 | Refund | `POST /orders/{id}/refunds`, and `POST /refunds/{id}/paid` after giving back cash |
 | Answer complaints | `GET /order-issues`, then `/order-issues/{id}/approve` or `/reject` |
+
+## Deliver orders
+
+1. Register each partner with `POST /api/v1/admin/delivery/partners`: phone number, licence, vehicle, how much it carries and
+   where they work. Then add their photo and licence document.
+2. The partner signs in to the delivery app with that number and taps **Go online**.
+3. Mark an order as ready with `POST /api/v1/admin/orders/{id}/ready`. The partner who can be there soonest is asked, and
+   accepts or declines. To choose yourself, look at `GET /api/v1/admin/delivery/orders/{id}/candidates` and use
+   `POST /api/v1/admin/delivery/assign`.
+4. The customer follows the delivery on the order's page, and reads out the four digits shown there at the door.
+
+`PUT /api/v1/admin/delivery/settings` turns automatic offers off, sets how long partners have to answer, and sets what they
+earn for each delivery and kilometre. The app shows earnings only when you set them.
+
+To try it alone: sign in to the website as the sample customer and to the delivery app as the sample partner, place an
+express order, and take it through the steps above.
 
 ## Take real payments
 
@@ -149,10 +168,24 @@ GST inside the delivery fee. It is 18% unless you change it: ask your accountant
 
 ## Turn on maps
 
-Customers can always save their position with their address. To also let them choose it on a map, create a Google Maps key.
+Customers can always save their position with their address. To also let them choose it on a map,
+and to show deliveries on one, create a Google Maps key.
 
 - **Website:** `GOOGLE_MAPS_API_KEY` in `.env`. Restrict it to your site and the Maps JavaScript API.
-- **Android:** `mapsApiKey=…` in `android/local.properties`. Restrict it to the app and the Maps SDK for Android.
+- **Android:** `mapsApiKey=…` in `android/local.properties`, and for the builds on GitHub the repository secret
+  `ANDROID_MAPS_API_KEY`. Restrict it to both apps (`com.supermarket.customer`, `com.supermarket.delivery`) and the Maps SDK
+  for Android.
+
+## Send messages to phones
+
+Without this, partners hear about new deliveries only while the app is open, and customers see changes only on the order's page.
+
+1. Create a project in the [Firebase console](https://console.firebase.google.com) and add two Android apps to it:
+   `com.supermarket.customer` and `com.supermarket.delivery`.
+2. Download `google-services.json` and put it in the `android` folder. For the builds on GitHub, make its content the
+   repository secret `GOOGLE_SERVICES_JSON`.
+3. Under Project settings, Service accounts, create a private key. Turn the file into one line of base64, and set it as
+   `FCM_SERVICE_ACCOUNT` in `.env`, with `PUSH_PROVIDER=fcm`. Keep that file secret.
 
 ## Send real SMS
 

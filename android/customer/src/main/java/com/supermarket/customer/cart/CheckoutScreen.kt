@@ -37,11 +37,11 @@ import com.supermarket.core.design.ErrorNote
 import com.supermarket.core.design.Notice
 import com.supermarket.core.design.PlainButton
 import com.supermarket.core.design.Skeleton
-import com.supermarket.customer.common.Load
-import com.supermarket.customer.common.dayName
-import com.supermarket.customer.common.rupees
-import com.supermarket.customer.common.shopViewModel
-import com.supermarket.customer.common.timeRange
+import com.supermarket.core.ui.Load
+import com.supermarket.core.ui.dayName
+import com.supermarket.core.ui.rupees
+import com.supermarket.core.ui.shopViewModel
+import com.supermarket.core.ui.timeRange
 
 @Composable
 fun CheckoutScreen(onBack: () -> Unit, onAddAddress: () -> Unit, onPlaced: (Order) -> Unit) {

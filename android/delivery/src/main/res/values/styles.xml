@@ -1,0 +1,10 @@
+<resources>
+    <color name="page">#FFFFFF</color>
+    <color name="beet">#7A1F4B</color>
+    <!-- Green, so that it is not mistaken for the shopping app. -->
+    <color name="launcher">#1A7049</color>
+    <style name="Theme.Supermarket" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:colorPrimary">@color/beet</item>
+    </style>
+</resources>

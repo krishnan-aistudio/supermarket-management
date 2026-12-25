@@ -1,11 +1,5 @@
 package com.supermarket.customer.account
 
-import android.Manifest
-import android.annotation.SuppressLint
-import android.content.Context
-import android.content.pm.PackageManager
-import android.location.Location
-import android.location.LocationManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -34,9 +28,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.core.content.ContextCompat
-import androidx.core.location.LocationManagerCompat
-import android.os.CancellationSignal
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
@@ -47,12 +38,12 @@ import com.supermarket.core.design.BackBar
 import com.supermarket.core.design.PlainButton
 import com.supermarket.core.design.ShopIcon
 import com.supermarket.core.design.shopColors
+import com.supermarket.core.ui.LOCATION_PERMISSIONS
+import com.supermarket.core.ui.currentLocation
+import com.supermarket.core.ui.mayLocate
 import com.supermarket.customer.BuildConfig
-import kotlin.coroutines.resume
 import kotlin.math.roundToLong
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withTimeoutOrNull
 
 data class Point(val latitude: Double, val longitude: Double)
 
@@ -98,7 +89,7 @@ fun LocationField(value: Point?, storeAt: Point?, onChange: (Point?) -> Unit) {
         ActionButton("Use where I am now", {
             problem = null
             if (context.mayLocate()) locate()
-            else permission.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION))
+            else permission.launch(LOCATION_PERMISSIONS)
         }, Modifier.padding(top = 10.dp), busy, quiet = true, icon = R.drawable.ic_locate_fixed)
         Row {
             if (BuildConfig.HAS_MAPS) PlainButton("Choose on the map", { picking = true })
@@ -132,24 +123,6 @@ private fun MapPicker(start: Point?, close: Boolean, onClose: () -> Unit, onPick
                     camera.position.target.let { onPick(point(it.latitude, it.longitude)) }
                 }, Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp), enabled = !camera.isMoving)
             }
-        }
-    }
-}
-
-private fun Context.mayLocate() = listOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-    .any { ContextCompat.checkSelfPermission(this, it) == PackageManager.PERMISSION_GRANTED }
-
-/** Asks the phone once, for at most 15 seconds. Works with or without Google Play services. */
-@SuppressLint("MissingPermission") // LocationField checks it first.
-private suspend fun Context.currentLocation(): Location? {
-    val manager = getSystemService(LocationManager::class.java) ?: return null
-    val provider = listOf(LocationManager.FUSED_PROVIDER, LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER)
-        .firstOrNull { it in manager.allProviders && manager.isProviderEnabled(it) } ?: return null
-    return withTimeoutOrNull(15_000) {
-        suspendCancellableCoroutine { result ->
-            val signal = CancellationSignal()
-            result.invokeOnCancellation { signal.cancel() }
-            LocationManagerCompat.getCurrentLocation(manager, provider, signal, ContextCompat.getMainExecutor(this@currentLocation)) { result.resume(it) }
         }
     }
 }

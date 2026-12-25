@@ -65,6 +65,16 @@ public class ImageStore {
         return key;
     }
 
+    /** For pictures that only some people may see, such as a driving licence. There is no link to them: use {@link #read}. */
+    public String savePrivate(String folder, byte[] upload, int maxEdge) {
+        return save(ObjectStorage.PRIVATE + folder, upload, maxEdge);
+    }
+
+    /** The large copy, as a JPEG. */
+    public byte[] read(String key) {
+        return storage.get(key + LARGE);
+    }
+
     /** Removes the files once the caller's transaction has committed, so a rollback never leaves a broken picture. */
     public void delete(String key) {
         if (TransactionSynchronizationManager.isSynchronizationActive()) {

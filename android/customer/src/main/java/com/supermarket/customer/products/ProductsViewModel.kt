@@ -9,8 +9,8 @@ import com.supermarket.core.api.Category
 import com.supermarket.core.api.ProductCard
 import com.supermarket.core.api.ShopApi
 import com.supermarket.core.api.apiJson
-import com.supermarket.customer.common.Load
-import com.supermarket.customer.common.load
+import com.supermarket.core.ui.Load
+import com.supermarket.core.ui.load
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

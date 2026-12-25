@@ -212,6 +212,248 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/delivery/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Offer an order to a partner
+         * @description Takes it from whoever has it now, even when it is on its way. Without a partner, the best one is chosen.
+         */
+        post: operations["assignDelivery"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/delivery/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Assignments, the newest first */
+        get: operations["assignments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/delivery/assignments/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["deliveryPhoto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/delivery/assignments/{id}/route": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The way a partner drove
+         * @description Kept for 30 days. Each time someone opens it is recorded.
+         */
+        get: operations["deliveryRoute"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/delivery/orders/{orderId}/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Who could deliver an order
+         * @description The best comes first. `obstacles` says why someone is not chosen automatically.
+         */
+        get: operations["deliveryCandidates"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/delivery/partners": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Find delivery partners
+         * @description `search` matches a name, phone number or partner code.
+         */
+        get: operations["partners"];
+        put?: never;
+        /**
+         * Register a delivery partner
+         * @description Makes their account and a partner code such as DP-0007. They sign in to the delivery app with a code sent to their phone.
+         */
+        post: operations["registerPartner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/delivery/partners/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["partner"];
+        put: operations["updatePartner"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/delivery/partners/{id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["activatePartner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/delivery/partners/{id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop a partner from working
+         * @description Orders they have not collected go back to the store. It is refused while they carry one.
+         */
+        post: operations["deactivatePartner"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/delivery/partners/{id}/licence-document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["licenceDocument"];
+        /**
+         * Upload a picture of the driving licence
+         * @description It is never public, and each time someone opens it is recorded.
+         */
+        put: operations["setLicenceDocument"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/delivery/partners/{id}/performance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * How a partner did
+         * @description Both days are included.
+         */
+        get: operations["partnerPerformance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/delivery/partners/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set the photo that customers see */
+        put: operations["setPartnerPhoto"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/delivery/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["dispatchSettings"];
+        put: operations["changeDispatchSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/delivery/zones": {
         parameters: {
             query?: never;
@@ -579,7 +821,7 @@ export interface paths {
         put?: never;
         /**
          * Report how a delivery went
-         * @description The invoice is issued when the order goes out. For cash on delivery, DELIVERED means the cash was received.
+         * @description For when the delivery partner cannot do it in the app. The invoice is issued when the order goes out. For cash on delivery, DELIVERED means the cash was received.
          */
         post: operations["reportDelivery"];
         delete?: never;
@@ -1559,6 +1801,199 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/delivery/{orderId}/tracking": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Follow a delivery
+         * @description For the customer who ordered, and for staff who manage deliveries. To hear about each change, open a WebSocket at /api/v1/live/tracking and send {"token": "<access token>", "orderId": "<id>"}. It answers with this same object, now and after every change.
+         */
+        get: operations["trackDelivery"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/delivery/assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Offers to answer and orders to deliver */
+        get: operations["myAssignments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/delivery/assignments/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Accept an offer
+         * @description The customer's name, number and address follow. Fails when the offer ran out or went to someone else.
+         */
+        post: operations["acceptAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/delivery/assignments/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add a photo of the delivery
+         * @description Optional, while the order is on its way. A new one replaces the last. Only the store sees it.
+         */
+        post: operations["addDeliveryPhoto"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/delivery/assignments/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline an offer
+         * @description The order goes to someone else.
+         */
+        post: operations["declineAssignment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/delivery/assignments/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Report the next step
+         * @description DELIVERED needs the customer's code, and `cashCollected` if they had to pay. After five wrong codes the store has to finish the delivery.
+         */
+        post: operations["reportStep"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/delivery/day": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What you delivered on one day
+         * @description Today unless you name another. Earnings are there if the store pays by delivery.
+         */
+        get: operations["deliveryDay"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/delivery/duty": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Start or end work
+         * @description Ending it gives orders you have not collected back to the store. It is refused while you carry an order.
+         */
+        put: operations["duty"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/delivery/location": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send where you are
+         * @description Every few seconds, only from accepting an order until it is delivered.
+         */
+        post: operations["sendLocation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/delivery/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["partnerProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/home": {
         parameters: {
             query?: never;
@@ -1592,6 +2027,26 @@ export interface paths {
          */
         get: operations["personalHome"];
         put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/device": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Send push messages to this phone
+         * @description Until this session ends. Send it again after each sign-in.
+         */
+        put: operations["registerDevice"];
         post?: never;
         delete?: never;
         options?: never;
@@ -2004,6 +2459,15 @@ export interface components {
             refundAmount?: number;
             resolution?: string;
         };
+        AssignRequest: {
+            /** Format: uuid */
+            orderId: string;
+            /**
+             * Format: uuid
+             * @description Leave out to choose the best one
+             */
+            partnerId?: string;
+        };
         AuditLogResponse: {
             action: string;
             /** Format: uuid */
@@ -2099,6 +2563,25 @@ export interface components {
         };
         CancelOrderRequest: {
             reason: string;
+        };
+        /** @description Someone who could deliver an order */
+        Candidate: {
+            /** Format: int32 */
+            activeDeliveries: number;
+            /**
+             * Format: int32
+             * @description Until the order is at the door
+             */
+            estimatedMinutes: number;
+            kmToStore?: number;
+            name: string;
+            /** @description Empty when this order can be offered automatically */
+            obstacles: ("INACTIVE" | "OFF_DUTY" | "NO_VEHICLE" | "LICENCE_EXPIRED" | "OTHER_ZONE" | "ENOUGH_DELIVERIES" | "TOO_HEAVY" | "ANSWERING_ANOTHER_OFFER" | "ALREADY_ASKED")[];
+            partnerCode: string;
+            /** Format: uuid */
+            partnerId: string;
+            /** @enum {string} */
+            vehicleType?: "BICYCLE" | "MOTORCYCLE" | "SCOOTER" | "THREE_WHEELER" | "VAN";
         };
         /** @description One size of a product in the cart. A line with a problem is not in the totals, and blocks checkout. */
         CartLine: {
@@ -2245,6 +2728,15 @@ export interface components {
             /** @description Why it takes nothing off right now */
             problem?: string;
         };
+        /** @description Who brings the order */
+        Courier: {
+            name: string;
+            phone: string;
+            photo?: components["schemas"]["ImageUrls"];
+            registrationNumber?: string;
+            /** @enum {string} */
+            vehicleType?: "BICYCLE" | "MOTORCYCLE" | "SCOOTER" | "THREE_WHEELER" | "VAN";
+        };
         CreateProductRequest: {
             product: components["schemas"]["ProductRequest"];
             /** @description The first one is the default */
@@ -2260,6 +2752,9 @@ export interface components {
             date: string;
             slots: components["schemas"]["SlotView"][];
         };
+        DeclineRequest: {
+            reason?: string;
+        };
         DeliveryAddress: {
             city: string;
             deliveryInstructions?: string;
@@ -2272,6 +2767,18 @@ export interface components {
             recipientName: string;
             recipientPhone: string;
             state: string;
+        };
+        /** @description What a partner did on one day */
+        DeliveryDay: {
+            cashCollected: number;
+            /** Format: int32 */
+            completed: number;
+            /** Format: date */
+            date: string;
+            deliveries: components["schemas"]["PastDelivery"][];
+            earnings?: number;
+            /** Format: int32 */
+            failed: number;
         };
         DeliveryLineRequest: {
             batchNumber?: string;
@@ -2288,7 +2795,7 @@ export interface components {
             /** @description For RETURNED: the goods can be sold again */
             restock?: boolean;
             /** @enum {string} */
-            status: "OUT_FOR_DELIVERY" | "DELIVERED" | "DELIVERY_FAILED" | "RETURNED";
+            status: "PICKED_UP" | "OUT_FOR_DELIVERY" | "ARRIVING_SOON" | "DELIVERED" | "DELIVERY_FAILED" | "RETURNED";
         };
         /** @description Express orders have no date and times */
         DeliveryTime: {
@@ -2310,9 +2817,54 @@ export interface components {
             /** @enum {string} */
             type: "STANDARD" | "EXPRESS";
         };
+        DeviceRequest: {
+            /** @enum {string} */
+            app: "CUSTOMER_ANDROID" | "DELIVERY_ANDROID";
+            /** @description The Firebase installation id */
+            installationId: string;
+        };
+        DispatchSettingsRequest: {
+            /** @description Offer orders by themselves as soon as they are ready */
+            automatic: boolean;
+            /** @description Paid for each delivery. Leave both out to hide earnings. */
+            baseEarning?: number;
+            earningPerKm?: number;
+            /**
+             * Format: int32
+             * @description How long a partner has to answer
+             */
+            offerSeconds?: number;
+        };
+        DispatchSettingsView: {
+            automatic: boolean;
+            baseEarning?: number;
+            earningPerKm?: number;
+            /** Format: int32 */
+            offerSeconds: number;
+        };
+        /** @description Whom to deliver to. Only from accepting an order until it is delivered. */
+        DropOff: {
+            address: string;
+            instructions?: string;
+            landmark?: string;
+            name: string;
+            phone: string;
+            place?: components["schemas"]["GeoPoint"];
+        };
+        DutyRequest: {
+            onDuty: boolean;
+            /** @description Where you start, for picking orders close by */
+            position?: components["schemas"]["PlaceRequest"];
+        };
         EmailRequest: {
             /** Format: email */
             email: string;
+        };
+        GeoPoint: {
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
         };
         HomeView: {
             banners: components["schemas"]["BannerView"][];
@@ -2357,6 +2909,18 @@ export interface components {
         ItemPreview: {
             image?: components["schemas"]["ImageUrls"];
             name: string;
+        };
+        LocationRequest: {
+            accuracyMetres?: number;
+            headingDegrees?: number;
+            latitude: number;
+            longitude: number;
+            /**
+             * Format: date-time
+             * @description When it was measured. Leave out for now.
+             */
+            recordedAt?: string;
+            speedMps?: number;
         };
         LoginRequest: {
             /** @description Mobile number or verified email */
@@ -2506,6 +3070,17 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
+        PageResponsePartnerView: {
+            items: components["schemas"]["PartnerView"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
         PageResponseProductAdminResponse: {
             items: components["schemas"]["ProductAdminResponse"][];
             /** Format: int32 */
@@ -2530,6 +3105,17 @@ export interface components {
         };
         PageResponsePurchaseOrderSummaryResponse: {
             items: components["schemas"]["PurchaseOrderSummaryResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            size: number;
+            /** Format: int64 */
+            totalItems: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        PageResponseStaffAssignment: {
+            items: components["schemas"]["StaffAssignment"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -2605,6 +3191,107 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
+        /** @description An order as its delivery partner sees it */
+        PartnerAssignment: {
+            /** @description Roughly where it goes */
+            area: string;
+            /** @description Cash to collect. 0 when the order is paid. */
+            cashToCollect: number;
+            /** @description Too many wrong codes: the store has to finish it */
+            codeLocked: boolean;
+            customer?: components["schemas"]["DropOff"];
+            deliveryTime: components["schemas"]["DeliveryTime"];
+            distanceKm?: number;
+            earning?: number;
+            hasPhoto: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            itemCount: number;
+            loadKg: number;
+            /** Format: date-time */
+            offerExpiresAt?: string;
+            /** Format: uuid */
+            orderId: string;
+            orderNumber: string;
+            /** @enum {string} */
+            orderStatus: "ORDER_PLACED" | "ORDER_CONFIRMED" | "PICKING_IN_PROGRESS" | "PACKED" | "READY_FOR_DISPATCH" | "DELIVERY_ASSIGNED" | "PICKED_UP" | "OUT_FOR_DELIVERY" | "ARRIVING_SOON" | "DELIVERED" | "DELIVERY_FAILED" | "RETURNED" | "CANCELLED";
+            /** @enum {string} */
+            status: "OFFERED" | "ACCEPTED" | "REJECTED" | "EXPIRED" | "REASSIGNED" | "COMPLETED" | "FAILED" | "CANCELLED";
+            store: components["schemas"]["PickupPlace"];
+        };
+        /** @description A delivery partner as they see themselves */
+        PartnerProfile: {
+            code: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Send positions now */
+            keepTracking: boolean;
+            /** Format: date */
+            licenceExpiresOn: string;
+            /** Format: int32 */
+            maxActiveDeliveries: number;
+            name: string;
+            onDuty: boolean;
+            photo?: components["schemas"]["ImageUrls"];
+            showsEarnings: boolean;
+            vehicle?: components["schemas"]["VehicleView"];
+        };
+        PartnerTermsRequest: {
+            /** Format: date */
+            licenceExpiresOn: string;
+            licenceNumber: string;
+            /**
+             * Format: int32
+             * @description How many orders they may have at once
+             */
+            maxActiveDeliveries?: number;
+            vehicle: components["schemas"]["VehicleRequest"];
+            /** @description Leave empty for everywhere */
+            zoneIds: string[];
+        };
+        /** @description A delivery partner as staff see them */
+        PartnerView: {
+            /** Format: int32 */
+            activeDeliveries: number;
+            code: string;
+            hasLicenceDocument: boolean;
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            licenceExpiresOn: string;
+            licenceNumber: string;
+            /** Format: int32 */
+            maxActiveDeliveries: number;
+            name: string;
+            onDuty: boolean;
+            phone: string;
+            photo?: components["schemas"]["ImageUrls"];
+            /** @description Only while on duty */
+            position?: components["schemas"]["GeoPoint"];
+            /** Format: date-time */
+            positionAt?: string;
+            /** Format: date-time */
+            registeredAt: string;
+            /** @enum {string} */
+            status: "ACTIVE" | "INACTIVE";
+            vehicle?: components["schemas"]["VehicleView"];
+            /** @description Empty means everywhere */
+            zoneIds: string[];
+        };
+        PastDelivery: {
+            area: string;
+            cashCollected: number;
+            earning?: number;
+            /** Format: date-time */
+            endedAt: string;
+            /** Format: uuid */
+            id: string;
+            orderNumber: string;
+            reason?: string;
+            /** @enum {string} */
+            status: "OFFERED" | "ACCEPTED" | "REJECTED" | "EXPIRED" | "REASSIGNED" | "COMPLETED" | "FAILED" | "CANCELLED";
+        };
         PaymentProofRequest: {
             paymentId: string;
             signature: string;
@@ -2619,6 +3306,31 @@ export interface components {
             provider: string;
             providerOrderId: string;
         };
+        /** @description How a partner did over some days */
+        Performance: {
+            /** Format: int32 */
+            accepted: number;
+            /**
+             * Format: int32
+             * @description From picking up to handing over
+             */
+            averageMinutes?: number;
+            cashCollected: number;
+            /** Format: int32 */
+            completed: number;
+            distanceKm: number;
+            earnings?: number;
+            /** Format: int32 */
+            expired: number;
+            /** Format: int32 */
+            failed: number;
+            /** Format: int32 */
+            offered: number;
+            /** Format: int32 */
+            pending: number;
+            /** Format: int32 */
+            rejected: number;
+        };
         PersonalHomeView: {
             frequentlyOrdered: components["schemas"]["ProductCard"][];
             recentlyPurchased: components["schemas"]["ProductCard"][];
@@ -2632,6 +3344,12 @@ export interface components {
             /** Format: uuid */
             itemId: string;
             quantity: number;
+        };
+        PickupPlace: {
+            address: string;
+            name: string;
+            phone?: string;
+            place: components["schemas"]["GeoPoint"];
         };
         PictureView: {
             altText: string;
@@ -2659,6 +3377,10 @@ export interface components {
              * @description For standard delivery
              */
             slotId?: string;
+        };
+        PlaceRequest: {
+            latitude: number;
+            longitude: number;
         };
         PreferencesRequest: {
             allergies: string[];
@@ -2869,6 +3591,12 @@ export interface components {
             /** @enum {string} */
             status: "REQUESTED" | "PROCESSING" | "COMPLETED" | "FAILED" | "REJECTED";
         };
+        RegisterPartnerRequest: {
+            fullName: string;
+            /** @example 9876543210 */
+            phone: string;
+            terms: components["schemas"]["PartnerTermsRequest"];
+        };
         RegisterRequest: {
             /** Format: email */
             email?: string;
@@ -2905,6 +3633,14 @@ export interface components {
         RolesRequest: {
             roles: string[];
         };
+        RoutePoint: {
+            /** Format: date-time */
+            at: string;
+            /** Format: double */
+            latitude: number;
+            /** Format: double */
+            longitude: number;
+        };
         SimulatedPaymentRequest: {
             succeed: boolean;
         };
@@ -2936,6 +3672,40 @@ export interface components {
             id: string;
             /** Format: time-local */
             startsAt: string;
+        };
+        /** @description An assignment as staff see it */
+        StaffAssignment: {
+            codeConfirmed: boolean;
+            distanceKm?: number;
+            earning?: number;
+            /** Format: date-time */
+            endedAt?: string;
+            endReason?: string;
+            hasPhoto: boolean;
+            /** Format: uuid */
+            id: string;
+            loadKg: number;
+            /** @enum {string} */
+            method: "AUTOMATIC" | "MANUAL" | "REASSIGNMENT";
+            /** Format: date-time */
+            offeredAt: string;
+            /** Format: date-time */
+            offerExpiresAt?: string;
+            /** Format: uuid */
+            orderId: string;
+            orderNumber: string;
+            /** @enum {string} */
+            orderStatus: "ORDER_PLACED" | "ORDER_CONFIRMED" | "PICKING_IN_PROGRESS" | "PACKED" | "READY_FOR_DISPATCH" | "DELIVERY_ASSIGNED" | "PICKED_UP" | "OUT_FOR_DELIVERY" | "ARRIVING_SOON" | "DELIVERED" | "DELIVERY_FAILED" | "RETURNED" | "CANCELLED";
+            partnerCode: string;
+            /** Format: uuid */
+            partnerId: string;
+            partnerName: string;
+            /** Format: date-time */
+            pickedUpAt?: string;
+            /** Format: date-time */
+            respondedAt?: string;
+            /** @enum {string} */
+            status: "OFFERED" | "ACCEPTED" | "REJECTED" | "EXPIRED" | "REASSIGNED" | "COMPLETED" | "FAILED" | "CANCELLED";
         };
         StaffIssue: {
             issue: components["schemas"]["IssueView"];
@@ -2990,6 +3760,16 @@ export interface components {
         StatusRequest: {
             /** @enum {string} */
             status: "DRAFT" | "ACTIVE" | "INACTIVE";
+        };
+        StepRequest: {
+            /** @description For DELIVERED, when there is cash to collect */
+            cashCollected?: boolean;
+            /** @description For DELIVERED: what the customer reads out from their app */
+            code?: string;
+            /** @description For DELIVERY_FAILED */
+            reason?: string;
+            /** @enum {string} */
+            status: "PICKED_UP" | "OUT_FOR_DELIVERY" | "ARRIVING_SOON" | "DELIVERED" | "DELIVERY_FAILED";
         };
         StockCountRequest: {
             countedQuantity: number;
@@ -3129,6 +3909,40 @@ export interface components {
             tokenType: string;
             user: components["schemas"]["UserResponse"];
         };
+        TrackingReply: {
+            /** @description False: stop sending positions, there is nothing to deliver */
+            keepTracking: boolean;
+        };
+        /** @description Where an order is */
+        TrackingView: {
+            /** @description From accepting the order until it is delivered */
+            courier?: components["schemas"]["Courier"];
+            /** @description The customer says it at the door. Only for them, once the order is on its way. */
+            deliveryCode?: string;
+            /** @description Missing when the address was not placed on the map */
+            destination?: components["schemas"]["GeoPoint"];
+            /** @description What is left of the way to the door */
+            distanceKm?: number;
+            /** Format: date-time */
+            estimatedArrivalAt?: string;
+            finishingAnotherDelivery: boolean;
+            /** Format: uuid */
+            orderId: string;
+            /** @description Not shown while they finish another delivery */
+            position?: components["schemas"]["GeoPoint"];
+            /** Format: date-time */
+            positionAt?: string;
+            /** @enum {string} */
+            status: "ORDER_PLACED" | "ORDER_CONFIRMED" | "PICKING_IN_PROGRESS" | "PACKED" | "READY_FOR_DISPATCH" | "DELIVERY_ASSIGNED" | "PICKED_UP" | "OUT_FOR_DELIVERY" | "ARRIVING_SOON" | "DELIVERED" | "DELIVERY_FAILED" | "RETURNED" | "CANCELLED";
+            store: components["schemas"]["GeoPoint"];
+            storeName: string;
+        };
+        UpdatePartnerRequest: {
+            fullName?: string;
+            /** @description Leave out to keep it. A new number signs them out. */
+            phone?: string;
+            terms: components["schemas"]["PartnerTermsRequest"];
+        };
         UpdateProfileRequest: {
             fullName: string;
         };
@@ -3207,6 +4021,22 @@ export interface components {
             unit: "KG" | "GRAM" | "LITRE" | "ML" | "PACKET" | "PIECE";
             unitQuantity: number;
         };
+        VehicleRequest: {
+            capacityKg: number;
+            /**
+             * @description Leave out for a bicycle
+             * @example KL07AB1234
+             */
+            registrationNumber?: string;
+            /** @enum {string} */
+            type: "BICYCLE" | "MOTORCYCLE" | "SCOOTER" | "THREE_WHEELER" | "VAN";
+        };
+        VehicleView: {
+            capacityKg: number;
+            registrationNumber?: string;
+            /** @enum {string} */
+            type: "BICYCLE" | "MOTORCYCLE" | "SCOOTER" | "THREE_WHEELER" | "VAN";
+        };
         VerifyCodeRequest: {
             /** Format: uuid */
             challengeId: string;
@@ -3250,6 +4080,7 @@ export type ActiveRequest = components['schemas']['ActiveRequest'];
 export type AddressRequest = components['schemas']['AddressRequest'];
 export type AddressResponse = components['schemas']['AddressResponse'];
 export type ApproveIssueRequest = components['schemas']['ApproveIssueRequest'];
+export type AssignRequest = components['schemas']['AssignRequest'];
 export type AuditLogResponse = components['schemas']['AuditLogResponse'];
 export type BannerAdminResponse = components['schemas']['BannerAdminResponse'];
 export type BannerRequest = components['schemas']['BannerRequest'];
@@ -3259,6 +4090,7 @@ export type BrandAdminResponse = components['schemas']['BrandAdminResponse'];
 export type BrandRequest = components['schemas']['BrandRequest'];
 export type BrandView = components['schemas']['BrandView'];
 export type CancelOrderRequest = components['schemas']['CancelOrderRequest'];
+export type Candidate = components['schemas']['Candidate'];
 export type CartLine = components['schemas']['CartLine'];
 export type CartView = components['schemas']['CartView'];
 export type CategoryAdminResponse = components['schemas']['CategoryAdminResponse'];
@@ -3272,21 +4104,31 @@ export type CouponCodeRequest = components['schemas']['CouponCodeRequest'];
 export type CouponRequest = components['schemas']['CouponRequest'];
 export type CouponResponse = components['schemas']['CouponResponse'];
 export type CouponView = components['schemas']['CouponView'];
+export type Courier = components['schemas']['Courier'];
 export type CreateProductRequest = components['schemas']['CreateProductRequest'];
 export type CreateStaffRequest = components['schemas']['CreateStaffRequest'];
 export type DaySlots = components['schemas']['DaySlots'];
+export type DeclineRequest = components['schemas']['DeclineRequest'];
 export type DeliveryAddress = components['schemas']['DeliveryAddress'];
+export type DeliveryDay = components['schemas']['DeliveryDay'];
 export type DeliveryLineRequest = components['schemas']['DeliveryLineRequest'];
 export type DeliveryReportRequest = components['schemas']['DeliveryReportRequest'];
 export type DeliveryTime = components['schemas']['DeliveryTime'];
 export type DeliveryView = components['schemas']['DeliveryView'];
+export type DeviceRequest = components['schemas']['DeviceRequest'];
+export type DispatchSettingsRequest = components['schemas']['DispatchSettingsRequest'];
+export type DispatchSettingsView = components['schemas']['DispatchSettingsView'];
+export type DropOff = components['schemas']['DropOff'];
+export type DutyRequest = components['schemas']['DutyRequest'];
 export type EmailRequest = components['schemas']['EmailRequest'];
+export type GeoPoint = components['schemas']['GeoPoint'];
 export type HomeView = components['schemas']['HomeView'];
 export type ImageAdminResponse = components['schemas']['ImageAdminResponse'];
 export type ImageOrderRequest = components['schemas']['ImageOrderRequest'];
 export type ImageUrls = components['schemas']['ImageUrls'];
 export type IssueView = components['schemas']['IssueView'];
 export type ItemPreview = components['schemas']['ItemPreview'];
+export type LocationRequest = components['schemas']['LocationRequest'];
 export type LoginRequest = components['schemas']['LoginRequest'];
 export type LoginResponse = components['schemas']['LoginResponse'];
 export type NamedRef = components['schemas']['NamedRef'];
@@ -3299,22 +4141,32 @@ export type PackRequest = components['schemas']['PackRequest'];
 export type PageResponseAuditLogResponse = components['schemas']['PageResponseAuditLogResponse'];
 export type PageResponseCouponResponse = components['schemas']['PageResponseCouponResponse'];
 export type PageResponseOrderSummary = components['schemas']['PageResponseOrderSummary'];
+export type PageResponsePartnerView = components['schemas']['PageResponsePartnerView'];
 export type PageResponseProductAdminResponse = components['schemas']['PageResponseProductAdminResponse'];
 export type PageResponseProductCard = components['schemas']['PageResponseProductCard'];
 export type PageResponsePurchaseOrderSummaryResponse = components['schemas']['PageResponsePurchaseOrderSummaryResponse'];
+export type PageResponseStaffAssignment = components['schemas']['PageResponseStaffAssignment'];
 export type PageResponseStaffIssue = components['schemas']['PageResponseStaffIssue'];
 export type PageResponseStaffOrderSummary = components['schemas']['PageResponseStaffOrderSummary'];
 export type PageResponseStaffRefund = components['schemas']['PageResponseStaffRefund'];
 export type PageResponseStaffResponse = components['schemas']['PageResponseStaffResponse'];
 export type PageResponseStockLevel = components['schemas']['PageResponseStockLevel'];
 export type PageResponseStockMovement = components['schemas']['PageResponseStockMovement'];
+export type PartnerAssignment = components['schemas']['PartnerAssignment'];
+export type PartnerProfile = components['schemas']['PartnerProfile'];
+export type PartnerTermsRequest = components['schemas']['PartnerTermsRequest'];
+export type PartnerView = components['schemas']['PartnerView'];
+export type PastDelivery = components['schemas']['PastDelivery'];
 export type PaymentProofRequest = components['schemas']['PaymentProofRequest'];
 export type PaymentSession = components['schemas']['PaymentSession'];
+export type Performance = components['schemas']['Performance'];
 export type PersonalHomeView = components['schemas']['PersonalHomeView'];
 export type PhoneRequest = components['schemas']['PhoneRequest'];
 export type PickedItemRequest = components['schemas']['PickedItemRequest'];
+export type PickupPlace = components['schemas']['PickupPlace'];
 export type PictureView = components['schemas']['PictureView'];
 export type PlaceOrderRequest = components['schemas']['PlaceOrderRequest'];
+export type PlaceRequest = components['schemas']['PlaceRequest'];
 export type PreferencesRequest = components['schemas']['PreferencesRequest'];
 export type ProblemRequest = components['schemas']['ProblemRequest'];
 export type ProductAdminResponse = components['schemas']['ProductAdminResponse'];
@@ -3337,6 +4189,7 @@ export type RefreshRequest = components['schemas']['RefreshRequest'];
 export type RefundPaidRequest = components['schemas']['RefundPaidRequest'];
 export type RefundRequest = components['schemas']['RefundRequest'];
 export type RefundView = components['schemas']['RefundView'];
+export type RegisterPartnerRequest = components['schemas']['RegisterPartnerRequest'];
 export type RegisterRequest = components['schemas']['RegisterRequest'];
 export type RejectIssueRequest = components['schemas']['RejectIssueRequest'];
 export type ReorderLevelRequest = components['schemas']['ReorderLevelRequest'];
@@ -3345,16 +4198,19 @@ export type ReportRequest = components['schemas']['ReportRequest'];
 export type ResetPasswordRequest = components['schemas']['ResetPasswordRequest'];
 export type RoleResponse = components['schemas']['RoleResponse'];
 export type RolesRequest = components['schemas']['RolesRequest'];
+export type RoutePoint = components['schemas']['RoutePoint'];
 export type SimulatedPaymentRequest = components['schemas']['SimulatedPaymentRequest'];
 export type SlotLimitsRequest = components['schemas']['SlotLimitsRequest'];
 export type SlotResponse = components['schemas']['SlotResponse'];
 export type SlotView = components['schemas']['SlotView'];
+export type StaffAssignment = components['schemas']['StaffAssignment'];
 export type StaffIssue = components['schemas']['StaffIssue'];
 export type StaffOrderDetail = components['schemas']['StaffOrderDetail'];
 export type StaffOrderSummary = components['schemas']['StaffOrderSummary'];
 export type StaffRefund = components['schemas']['StaffRefund'];
 export type StaffResponse = components['schemas']['StaffResponse'];
 export type StatusRequest = components['schemas']['StatusRequest'];
+export type StepRequest = components['schemas']['StepRequest'];
 export type StockCountRequest = components['schemas']['StockCountRequest'];
 export type StockInRequest = components['schemas']['StockInRequest'];
 export type StockLevel = components['schemas']['StockLevel'];
@@ -3367,12 +4223,17 @@ export type SupplierResponse = components['schemas']['SupplierResponse'];
 export type TaxView = components['schemas']['TaxView'];
 export type TimelineEntry = components['schemas']['TimelineEntry'];
 export type TokenResponse = components['schemas']['TokenResponse'];
+export type TrackingReply = components['schemas']['TrackingReply'];
+export type TrackingView = components['schemas']['TrackingView'];
+export type UpdatePartnerRequest = components['schemas']['UpdatePartnerRequest'];
 export type UpdateProfileRequest = components['schemas']['UpdateProfileRequest'];
 export type UpdateStaffRequest = components['schemas']['UpdateStaffRequest'];
 export type UserResponse = components['schemas']['UserResponse'];
 export type VariantAdminResponse = components['schemas']['VariantAdminResponse'];
 export type VariantRequest = components['schemas']['VariantRequest'];
 export type VariantView = components['schemas']['VariantView'];
+export type VehicleRequest = components['schemas']['VehicleRequest'];
+export type VehicleView = components['schemas']['VehicleView'];
 export type VerifyCodeRequest = components['schemas']['VerifyCodeRequest'];
 export type ZoneRequest = components['schemas']['ZoneRequest'];
 export type ZoneResponse = components['schemas']['ZoneResponse'];
@@ -3800,6 +4661,413 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["CouponResponse"];
+                };
+            };
+        };
+    };
+    assignDelivery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["StaffAssignment"];
+                };
+            };
+        };
+    };
+    assignments: {
+        parameters: {
+            query?: {
+                orderId?: string;
+                page?: number;
+                partnerId?: string;
+                size?: number;
+                status?: "OFFERED" | "ACCEPTED" | "REJECTED" | "EXPIRED" | "REASSIGNED" | "COMPLETED" | "FAILED" | "CANCELLED";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponseStaffAssignment"];
+                };
+            };
+        };
+    };
+    deliveryPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+        };
+    };
+    deliveryRoute: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RoutePoint"][];
+                };
+            };
+        };
+    };
+    deliveryCandidates: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Candidate"][];
+                };
+            };
+        };
+    };
+    partners: {
+        parameters: {
+            query?: {
+                onDuty?: boolean;
+                page?: number;
+                search?: string;
+                size?: number;
+                status?: "ACTIVE" | "INACTIVE";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PageResponsePartnerView"];
+                };
+            };
+        };
+    };
+    registerPartner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterPartnerRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PartnerView"];
+                };
+            };
+        };
+    };
+    partner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PartnerView"];
+                };
+            };
+        };
+    };
+    updatePartner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePartnerRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PartnerView"];
+                };
+            };
+        };
+    };
+    activatePartner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PartnerView"];
+                };
+            };
+        };
+    };
+    deactivatePartner: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PartnerView"];
+                };
+            };
+        };
+    };
+    licenceDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": string;
+                };
+            };
+        };
+    };
+    setLicenceDocument: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PartnerView"];
+                };
+            };
+        };
+    };
+    partnerPerformance: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["Performance"];
+                };
+            };
+        };
+    };
+    setPartnerPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PartnerView"];
+                };
+            };
+        };
+    };
+    dispatchSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DispatchSettingsView"];
+                };
+            };
+        };
+    };
+    changeDispatchSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DispatchSettingsRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DispatchSettingsView"];
                 };
             };
         };
@@ -5921,6 +7189,241 @@ export interface operations {
             };
         };
     };
+    trackDelivery: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TrackingView"];
+                };
+            };
+        };
+    };
+    myAssignments: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PartnerAssignment"][];
+                };
+            };
+        };
+    };
+    acceptAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PartnerAssignment"];
+                };
+            };
+        };
+    };
+    addDeliveryPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PartnerAssignment"];
+                };
+            };
+        };
+    };
+    declineAssignment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeclineRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PartnerAssignment"];
+                };
+            };
+        };
+    };
+    reportStep: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StepRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PartnerAssignment"];
+                };
+            };
+        };
+    };
+    deliveryDay: {
+        parameters: {
+            query?: {
+                date?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["DeliveryDay"];
+                };
+            };
+        };
+    };
+    duty: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DutyRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PartnerProfile"];
+                };
+            };
+        };
+    };
+    sendLocation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocationRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["TrackingReply"];
+                };
+            };
+        };
+    };
+    partnerProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PartnerProfile"];
+                };
+            };
+        };
+    };
     home: {
         parameters: {
             query?: never;
@@ -5958,6 +7461,28 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["PersonalHomeView"];
                 };
+            };
+        };
+    };
+    registerDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeviceRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

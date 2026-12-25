@@ -1,13 +1,13 @@
 package com.supermarket.customer
 
-import com.supermarket.customer.common.longDate
-import com.supermarket.customer.common.phoneNumber
-import com.supermarket.customer.common.quantity
-import com.supermarket.customer.common.rupees
-import com.supermarket.customer.common.unitPrice
-import com.supermarket.customer.common.dateTime
-import com.supermarket.customer.common.dayName
-import com.supermarket.customer.common.timeRange
+import com.supermarket.core.ui.dateTime
+import com.supermarket.core.ui.dayName
+import com.supermarket.core.ui.longDate
+import com.supermarket.core.ui.phoneNumber
+import com.supermarket.core.ui.quantity
+import com.supermarket.core.ui.rupees
+import com.supermarket.core.ui.timeRange
+import com.supermarket.core.ui.unitPrice
 import java.time.LocalDate
 import java.time.ZoneId
 import org.junit.Assert.assertEquals

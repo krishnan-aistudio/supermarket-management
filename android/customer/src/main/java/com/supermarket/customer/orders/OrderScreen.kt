@@ -57,27 +57,33 @@ import com.supermarket.core.design.ErrorNote
 import com.supermarket.core.design.Notice
 import com.supermarket.core.design.PlainButton
 import com.supermarket.core.design.Skeleton
+import com.supermarket.core.ui.Load
+import com.supermarket.core.ui.LocalClient
+import com.supermarket.core.ui.dateTime
+import com.supermarket.core.ui.label
+import com.supermarket.core.ui.load
+import com.supermarket.core.ui.quantity
+import com.supermarket.core.ui.rupees
+import com.supermarket.core.ui.shopViewModel
+import com.supermarket.core.ui.timeOfDay
 import com.supermarket.customer.cart.LocalCartAccess
 import com.supermarket.customer.cart.Totals
-import com.supermarket.customer.common.Load
-import com.supermarket.customer.common.LocalClient
 import com.supermarket.customer.common.Picture
-import com.supermarket.customer.common.dateTime
-import com.supermarket.customer.common.label
-import com.supermarket.customer.common.load
-import com.supermarket.customer.common.quantity
-import com.supermarket.customer.common.rupees
-import com.supermarket.customer.common.shopViewModel
-import com.supermarket.customer.common.timeOfDay
 import java.io.File
+import kotlinx.coroutines.launch
 
 /** @param justPlaced says thank you, and opens the payment page if there is something to pay */
 @Composable
 fun OrderScreen(id: String, justPlaced: Boolean, onBack: () -> Unit, onCart: () -> Unit) {
-    val model = shopViewModel { OrderViewModel(id, justPlaced, it.shop, createSavedStateHandle()) }
+    val model = shopViewModel { OrderViewModel(id, justPlaced, it, createSavedStateHandle()) }
     val state by model.state.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current
-    LaunchedEffect(model, lifecycle) { lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) { model.follow() } }
+    LaunchedEffect(model, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            launch { model.follow() }
+            launch { model.followCourier() }
+        }
+    }
     var reporting by rememberSaveable { mutableStateOf(false) }
     val order = state.ready
     if (reporting && order != null) return ReportPage(order, model) { reporting = false }
@@ -100,6 +106,8 @@ fun OrderScreen(id: String, justPlaced: Boolean, onBack: () -> Unit, onCart: () 
 @Composable
 private fun Details(order: Order, justPlaced: Boolean, model: OrderViewModel, onCart: () -> Unit, onReport: () -> Unit) {
     val payment by model.payment.state.collectAsStateWithLifecycle()
+    val tracking by model.tracking.collectAsStateWithLifecycle()
+    if (justPlaced && order.payBefore == null) AskForMessages()
     Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding().padding(bottom = 24.dp)) {
         val title = when {
             order.payBefore != null -> "Waiting for your payment"
@@ -119,6 +127,7 @@ private fun Details(order: Order, justPlaced: Boolean, model: OrderViewModel, on
                 ActionButton("Pay ${rupees(order.total)}", { model.pay() }, busy = payment.busy)
             }
         }
+        tracking?.let { OnItsWay(it, Modifier.padding(top = 14.dp)) }
         Actions(order, model, onCart, onReport)
 
         Part("Progress") {

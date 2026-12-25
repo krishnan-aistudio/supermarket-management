@@ -48,6 +48,7 @@ import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
@@ -60,11 +61,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 @Profile("!prod")
 @ConditionalOnProperty("app.demo-data")
+@Order(1)
 class DemoDataLoader implements ApplicationRunner {
 
     private static final Logger log = LoggerFactory.getLogger(DemoDataLoader.class);
     /** Sign in with this number to see bought-before and recommended products. The code appears in the log. */
-    private static final String DEMO_CUSTOMER = "+919876543210";
+    static final String DEMO_CUSTOMER = "+919876543210";
     private static final String DEMO_COUPON = "NILA10";
 
     private final StoreService stores;

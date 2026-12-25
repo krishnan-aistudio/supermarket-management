@@ -1,4 +1,4 @@
-package com.supermarket.customer.common
+package com.supermarket.core.ui
 
 import android.icu.text.NumberFormat
 import android.icu.util.Currency

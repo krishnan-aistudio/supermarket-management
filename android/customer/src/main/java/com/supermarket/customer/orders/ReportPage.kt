@@ -1,10 +1,6 @@
 package com.supermarket.customer.orders
 
-import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.ImageDecoder
 import android.net.Uri
-import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -42,12 +38,10 @@ import com.supermarket.core.design.ChoiceRow
 import com.supermarket.core.design.ErrorNote
 import com.supermarket.core.design.PlainButton
 import com.supermarket.core.design.ShopField
-import com.supermarket.customer.common.quantity
-import java.io.ByteArrayOutputStream
+import com.supermarket.core.ui.quantity
+import com.supermarket.core.ui.shrink
 import java.io.IOException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 val issueLabels = mapOf(
     IssueType.MISSING to "Missing",
@@ -106,17 +100,4 @@ fun ReportPage(order: Order, model: OrderViewModel, onClose: () -> Unit) {
             })
         }
     }
-}
-
-/** Phones take pictures that are far larger than anyone needs to see a torn pack. */
-private suspend fun shrink(context: Context, photo: Uri): ByteArray? = withContext(Dispatchers.IO) {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
-        return@withContext context.contentResolver.openInputStream(photo)?.use { it.readBytes() }
-    }
-    val bitmap = ImageDecoder.decodeBitmap(ImageDecoder.createSource(context.contentResolver, photo)) { decoder, info, _ ->
-        val scale = 1600.0 / maxOf(info.size.width, info.size.height)
-        if (scale < 1) decoder.setTargetSize((info.size.width * scale).toInt().coerceAtLeast(1), (info.size.height * scale).toInt().coerceAtLeast(1))
-        decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-    }
-    ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
 }

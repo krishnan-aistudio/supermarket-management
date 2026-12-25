@@ -24,17 +24,27 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      # The release build also runs lint and checks that shrinking the code works.
-      - run: ./gradlew testDebugUnitTest assembleDebug assembleRelease --console=plain "-PapiUrl=$API_URL"
+      - name: Firebase settings, if the repository has them
+        run: printf '%s' "$GOOGLE_SERVICES_JSON" > google-services.json
         env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      # The release build also runs lint and checks that shrinking the code works.
+      - run: ./gradlew testDebugUnitTest assembleDebug assembleRelease --console=plain "-PapiUrl=$API_URL" "-PmapsApiKey=$MAPS_API_KEY"
+        env:
+          # Without this secret the apps show no maps.
+          MAPS_API_KEY: ${{ secrets.ANDROID_MAPS_API_KEY }}
           # Set the repository variable APP_API_URL once the backend has an address of its own. Until then the app looks for
           # it on the phone itself, where a USB cable and "adb reverse" bring it.
           API_URL: ${{ vars.APP_API_URL || 'http://localhost:8080' }}
-      - run: mv customer/build/outputs/apk/debug/customer-debug.apk supermarket-customer.apk
+      - run: |
+          mv customer/build/outputs/apk/debug/customer-debug.apk supermarket-customer.apk
+          mv delivery/build/outputs/apk/debug/delivery-debug.apk supermarket-delivery.apk
       - uses: actions/upload-artifact@v7
         with:
-          name: android-app
-          path: android/supermarket-customer.apk
+          name: android-apps
+          path: |
+            android/supermarket-customer.apk
+            android/supermarket-delivery.apk
           if-no-files-found: error
 
   publish:
@@ -44,4 +54,4 @@ jobs:
       contents: write
     uses: ./.github/workflows/publish.yml
     with:
-      artifact: android-app
+      artifact: android-apps

@@ -13,7 +13,8 @@ MODULES = [
     ("Catalogue", "categories brands products product_variants product_images banners"),
     ("Inventory and purchasing", "suppliers purchase_orders purchase_order_items inventory inventory_batches inventory_transactions"),
     ("Delivery", "delivery_zones delivery_zone_pincodes delivery_slots delivery_slot_bookings delivery_partners "
-                 "delivery_vehicles delivery_assignments delivery_location_history delivery_proof"),
+                 "delivery_partner_zones delivery_vehicles delivery_assignments delivery_location_history delivery_proof "
+                 "dispatch_settings"),
     ("Offers, carts and orders", "offers offer_targets coupons coupon_redemptions shopping_carts cart_items customer_orders "
                                  "order_items order_status_history order_issues loyalty_transactions"),
     ("Till, payments and invoices", "pos_transactions pos_transaction_items payments refunds payment_webhook_events "

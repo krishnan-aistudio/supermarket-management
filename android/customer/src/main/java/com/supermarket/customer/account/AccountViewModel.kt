@@ -9,8 +9,8 @@ import com.supermarket.core.api.CodeRequest
 import com.supermarket.core.api.EmailRequest
 import com.supermarket.core.api.NameRequest
 import com.supermarket.core.api.User
-import com.supermarket.customer.common.Submission
-import com.supermarket.customer.common.load
+import com.supermarket.core.ui.Submission
+import com.supermarket.core.ui.load
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow

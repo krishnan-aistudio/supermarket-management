@@ -1,6 +1,7 @@
 package com.supermarket.core.api
 
 import java.io.IOException
+import java.time.Duration
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
@@ -10,6 +11,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import okhttp3.WebSocket
+import okhttp3.WebSocketListener
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import retrofit2.create
@@ -31,13 +34,24 @@ class ApiClient(baseUrl: String, store: SecretStore, http: OkHttpClient = OkHttp
 
     val session = Session(store) { refreshToken -> renew(refreshToken) }
 
-    val shop: ShopApi = Retrofit.Builder()
+    private val retrofit = Retrofit.Builder()
         .baseUrl(base)
         // Signing goes first, so that it sees failures already explained and can try again.
         .client(http.newBuilder().addInterceptor(::sign).addInterceptor(::explainFailure).build())
         .addConverterFactory(apiJson.asConverterFactory(JSON))
         .build()
-        .create()
+
+    val shop: ShopApi = retrofit.create()
+
+    /** An app's own part of the API, described the way [ShopApi] is. */
+    fun <T> service(type: Class<T>): T = retrofit.create(type)
+
+    // Notices a dead connection within a minute. Failures of a WebSocket do not look like those of other requests.
+    private val live = http.newBuilder().pingInterval(Duration.ofSeconds(30)).build()
+
+    /** Opens a WebSocket at [path]. The first message has to say who we are. */
+    internal fun openSocket(path: String, listener: WebSocketListener): WebSocket =
+        live.newWebSocket(Request.Builder().url(absolute(path)).build(), listener)
 
     /** Turns an address such as /media/a.jpg into a full one. */
     fun absolute(path: String): String = base.resolve(path)?.toString() ?: path

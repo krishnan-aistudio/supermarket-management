@@ -42,11 +42,11 @@ import com.supermarket.core.design.ActionButton
 import com.supermarket.core.design.Notice
 import com.supermarket.core.design.ShopIcon
 import com.supermarket.core.design.Skeleton
+import com.supermarket.core.ui.Load
+import com.supermarket.core.ui.shopViewModel
 import com.supermarket.customer.R
-import com.supermarket.customer.common.Load
 import com.supermarket.customer.common.Picture
 import com.supermarket.customer.common.ProductRail
-import com.supermarket.customer.common.shopViewModel
 import com.supermarket.core.R as CoreR
 
 @OptIn(ExperimentalMaterial3Api::class)

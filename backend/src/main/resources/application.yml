@@ -104,6 +104,20 @@ app:
     unpaid-check-every: 60s
     # How long after delivery customers can report missing or damaged products.
     issue-window: 48h
+  dispatch:
+    # How often offers are sent out and taken back.
+    check-every: 5s
+    # Orders for a delivery slot are offered this long before the slot starts.
+    slot-lead: 45m
+    # The routes that partners drove are deleted after this many days.
+    route-days: 30
+    route-cleanup-cron: "0 40 3 * * *"
+  push:
+    # "none" keeps messages inside the platform. "fcm" shows them on phones through Firebase.
+    provider: ${PUSH_PROVIDER:none}
+    check-every: 2s
+    fcm:
+      service-account: ${FCM_SERVICE_ACCOUNT:}
   payment:
     # "none" offers cash on delivery only. "razorpay" takes real payments. "simulator" is for development.
     provider: ${PAYMENT_PROVIDER:none}

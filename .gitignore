@@ -12,3 +12,5 @@ dist/
 build/
 local.properties
 .kotlin/
+# Firebase settings. CI writes the file from a secret.
+google-services.json

@@ -237,6 +237,7 @@ enum class OrderStatus {
     ORDER_PLACED, ORDER_CONFIRMED, PICKING_IN_PROGRESS, PACKED, READY_FOR_DISPATCH, DELIVERY_ASSIGNED, PICKED_UP,
     OUT_FOR_DELIVERY, ARRIVING_SOON, DELIVERED, DELIVERY_FAILED, RETURNED, CANCELLED;
 
+    val isOnItsWay: Boolean get() = this in DELIVERY_ASSIGNED..ARRIVING_SOON
     val isFinal: Boolean get() = this == DELIVERED || this == RETURNED || this == CANCELLED
 }
 
@@ -354,3 +355,37 @@ data class PaymentSession(
 @Serializable data class ReorderResult(val unavailable: List<String>)
 @Serializable data class ProblemReport(val itemId: String, val type: IssueType, val quantity: Double, val description: String? = null)
 @Serializable data class ReportRequest(val problems: List<ProblemReport>)
+
+@Serializable data class GeoPoint(val latitude: Double, val longitude: Double)
+
+@Serializable
+enum class VehicleType { BICYCLE, MOTORCYCLE, SCOOTER, THREE_WHEELER, VAN }
+
+@Serializable
+data class Courier(
+    val name: String,
+    val phone: String,
+    val photo: Image? = null,
+    val vehicleType: VehicleType? = null,
+    val registrationNumber: String? = null,
+)
+
+/** Where an order is. [courier] is there from accepting the order until it is delivered. */
+@Serializable
+data class Tracking(
+    val orderId: String,
+    val status: OrderStatus,
+    val storeName: String,
+    val store: GeoPoint,
+    val destination: GeoPoint? = null,
+    val courier: Courier? = null,
+    val position: GeoPoint? = null,
+    val positionAt: String? = null,
+    val finishingAnotherDelivery: Boolean = false,
+    val distanceKm: Double? = null,
+    val estimatedArrivalAt: String? = null,
+    val deliveryCode: String? = null,
+)
+
+/** [app] is CUSTOMER_ANDROID or DELIVERY_ANDROID. */
+@Serializable data class DeviceRequest(val app: String, val installationId: String)

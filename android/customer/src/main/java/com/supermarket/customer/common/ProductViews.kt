@@ -54,6 +54,8 @@ import com.supermarket.core.design.PlainButton
 import com.supermarket.core.design.ShopIcon
 import com.supermarket.core.design.Skeleton
 import com.supermarket.core.design.shopColors
+import com.supermarket.core.ui.label
+import com.supermarket.core.ui.rupees
 import com.supermarket.customer.cart.CartButton
 
 private val Grey = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })

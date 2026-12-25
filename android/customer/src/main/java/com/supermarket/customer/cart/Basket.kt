@@ -9,9 +9,9 @@ import com.supermarket.core.api.CartLine
 import com.supermarket.core.api.CouponRequest
 import com.supermarket.core.api.QuantityRequest
 import com.supermarket.core.api.Variant
-import com.supermarket.customer.common.Load
-import com.supermarket.customer.common.Submission
-import com.supermarket.customer.common.load
+import com.supermarket.core.ui.Load
+import com.supermarket.core.ui.Submission
+import com.supermarket.core.ui.load
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
