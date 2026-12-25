@@ -142,6 +142,7 @@ stateDiagram-v2
     PICKED_UP --> OUT_FOR_DELIVERY
     OUT_FOR_DELIVERY --> ARRIVING_SOON: within 500 m
     ARRIVING_SOON --> DELIVERED: customer's code
+    OUT_FOR_DELIVERY --> DELIVERED
     OUT_FOR_DELIVERY --> DELIVERY_FAILED
     DELIVERY_FAILED --> RETURNED: stock put back
     ORDER_PLACED --> CANCELLED: customer, store or no payment

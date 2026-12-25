@@ -231,6 +231,19 @@ class WorkTest {
     }
 
     @Test
+    fun `location that was taken away can be allowed again during a delivery`() {
+        accepted(OrderStatus.OUT_FOR_DELIVERY)
+        open()
+        see("Location is not allowed any more")
+        assertTrue(sharing() != true)
+        locatable()
+        tap("Allow location")
+        until { sharing() == true }
+        compose.onNodeWithText("Allow location").assertDoesNotExist()
+        assertTrue(store.bodies("PUT /api/v1/delivery/duty").isEmpty())
+    }
+
+    @Test
     fun `nobody goes offline with an order on board`() {
         accepted(OrderStatus.PICKED_UP)
         store.answers["PUT /api/v1/delivery/duty"] = { store.problem(409, "GOODS_ON_BOARD", "There is an order on the way.") }

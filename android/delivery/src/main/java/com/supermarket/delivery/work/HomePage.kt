@@ -57,6 +57,7 @@ import com.supermarket.core.ui.quantity
 import com.supermarket.core.ui.rupees
 import com.supermarket.core.ui.secondsUntil
 import com.supermarket.delivery.api.Assignment
+import com.supermarket.delivery.location.LocationSharing
 import java.time.Instant
 import kotlinx.coroutines.launch
 
@@ -123,6 +124,7 @@ private fun Duty(work: Work, model: WorkViewModel) {
     val form by model.duty.state.collectAsStateWithLifecycle()
     var locating by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<String?>(null) }
+    var allowed by remember { mutableStateOf(context.mayLocatePrecisely()) }
 
     fun goOnline() {
         if (!context.locationIsOn) {
@@ -138,8 +140,12 @@ private fun Duty(work: Work, model: WorkViewModel) {
         }
     }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        if (context.mayLocatePrecisely()) goOnline()
-        else problem = "Allow precise location for this app in your phone's settings. It is used only while you are delivering an order."
+        allowed = context.mayLocatePrecisely()
+        when {
+            !allowed -> problem = "Allow precise location for this app in your phone's settings. It is used only while you are delivering an order."
+            work.partner.onDuty -> LocationSharing.start(context.applicationContext)
+            else -> goOnline()
+        }
     }
 
     val onDuty = work.partner.onDuty
@@ -157,7 +163,7 @@ private fun Duty(work: Work, model: WorkViewModel) {
             )
         }
         ErrorNote(problem ?: form.error?.message)
-        if (onDuty && work.accepted.isNotEmpty() && !context.mayLocatePrecisely()) {
+        if (onDuty && work.accepted.isNotEmpty() && !allowed) {
             ErrorNote("Location is not allowed any more, so nobody can follow this delivery.")
             ActionButton("Allow location", { problem = null; permission.launch(LOCATION_PERMISSIONS) }, Large)
         }
