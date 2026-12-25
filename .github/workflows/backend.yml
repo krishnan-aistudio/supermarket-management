@@ -3,9 +3,9 @@ name: Backend
 on:
   push:
     branches: [main]
-    paths: ["backend/**", ".github/workflows/backend.yml"]
+    paths: ["backend/**", ".github/workflows/backend.yml", ".github/workflows/publish.yml"]
   pull_request:
-    paths: ["backend/**", ".github/workflows/backend.yml"]
+    paths: ["backend/**", ".github/workflows/backend.yml", ".github/workflows/publish.yml"]
 
 permissions:
   contents: read
@@ -24,3 +24,36 @@ jobs:
       - run: mvn -B verify
         working-directory: backend
       - run: docker build -t supermarket-backend backend
+      - uses: actions/upload-artifact@v7
+        with:
+          name: backend
+          path: backend/target/supermarket-backend.jar
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push'
+    needs: verify
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish.yml
+    with:
+      artifact: backend
+
+  image:
+    if: github.event_name == 'push'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository_owner }}/supermarket-backend
+    steps:
+      - uses: actions/checkout@v7
+      - run: echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      # The label ties the image to this repository.
+      - run: |
+          docker build -t "$IMAGE:latest" -t "$IMAGE:$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" backend
+          docker push --all-tags "$IMAGE"

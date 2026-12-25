@@ -1,0 +1,32 @@
+# Puts a file that has passed its checks on the "latest-build" page under Releases, in place of the one before.
+name: Publish
+
+on:
+  workflow_call:
+    inputs:
+      artifact:
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.artifact }}
+          path: files
+      - name: Make the page if it is not there yet
+        # Another workflow may be making it at the same moment, so a second look decides.
+        run: |
+          gh release view latest-build || gh release create latest-build --prerelease --target "$GITHUB_SHA" \
+            --title "Latest build" --notes "Built by GitHub from the main branch. Each file is replaced when its part of the code changes. The README says how to use them." \
+            || (sleep 5 && gh release view latest-build)
+      - run: gh release upload latest-build files/* --clobber

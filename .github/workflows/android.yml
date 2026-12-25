@@ -3,9 +3,9 @@ name: Android
 on:
   push:
     branches: [main]
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", ".github/workflows/android.yml", ".github/workflows/publish.yml"]
   pull_request:
-    paths: ["android/**", ".github/workflows/android.yml"]
+    paths: ["android/**", ".github/workflows/android.yml", ".github/workflows/publish.yml"]
 
 permissions:
   contents: read
@@ -25,4 +25,23 @@ jobs:
           java-version: 21
           cache: gradle
       # The release build also runs lint and checks that shrinking the code works.
-      - run: ./gradlew testDebugUnitTest assembleDebug assembleRelease --console=plain
+      - run: ./gradlew testDebugUnitTest assembleDebug assembleRelease --console=plain "-PapiUrl=$API_URL"
+        env:
+          # Set the repository variable APP_API_URL once the backend has an address of its own. Until then the app looks for
+          # it on the phone itself, where a USB cable and "adb reverse" bring it.
+          API_URL: ${{ vars.APP_API_URL || 'http://localhost:8080' }}
+      - run: mv customer/build/outputs/apk/debug/customer-debug.apk supermarket-customer.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          name: android-app
+          path: android/supermarket-customer.apk
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'push'
+    needs: verify
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish.yml
+    with:
+      artifact: android-app

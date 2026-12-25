@@ -14,7 +14,8 @@ the admin website in Phase 5. Delivery partners and live tracking are Phase 4.
 You need Docker.
 
 1. Copy `.env.example` to `.env`. Fill in the three secrets, and set `FIRST_ADMIN_PHONE` to a mobile number.
-2. Run `docker compose up --build`.
+2. Run `docker compose up`. It downloads the backend and website that GitHub built from `main`. To get newer ones later, run
+   `docker compose pull` first. To run your own changes, add `--build`.
 3. Open the shop at http://localhost:3000, and the API docs at http://localhost:8080/swagger-ui.html
 
 With `DEMO_DATA=true`, an empty database is filled with 61 sample products, stock, banners and a customer with past
@@ -35,6 +36,29 @@ The account starts without a password.
 5. In the API docs, choose **Authorize** and paste the token.
 
 New staff set their password the same way.
+
+## Download what GitHub built
+
+GitHub builds and tests every change. The newest files from `main` are on the
+[latest build page](https://github.com/krishnan-aistudio/supermarket-management/releases/tag/latest-build):
+
+| File | What it is |
+|---|---|
+| `supermarket-customer.apk` | The Android app, for testing |
+| `supermarket-website.zip` | The website, ready for a web server |
+| `supermarket-backend.jar` | The backend, for Java 21 |
+
+### Try the app on a phone with a Windows computer
+
+1. Start the backend as described above.
+2. Install adb: `winget install Google.PlatformTools`, then open a new terminal.
+3. On the phone, turn on **USB debugging** in Developer options. Connect the cable and accept the question on the phone.
+4. In the folder with the download, run `adb install -r supermarket-customer.apk`
+5. Run `adb reverse tcp:8080 tcp:8080`, which lets the phone reach the backend on the computer. Repeat it each time you
+   connect the cable.
+
+If the phone has a test build from before this page existed, remove that one first. Once the backend has an address on the
+internet, set the repository variable `APP_API_URL` to it, and new builds need no cable.
 
 ## Work on the backend
 
