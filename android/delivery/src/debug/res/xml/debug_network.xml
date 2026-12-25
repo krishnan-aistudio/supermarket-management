@@ -1,0 +1,4 @@
+<!-- Debug builds may talk to a backend on this computer without HTTPS. Release builds always need HTTPS. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

@@ -14,4 +14,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "supermarket-android"
-include(":core", ":customer")
+include(":core", ":customer", ":delivery")

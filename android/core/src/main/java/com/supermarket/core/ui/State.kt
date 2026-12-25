@@ -20,11 +20,11 @@ import kotlinx.coroutines.launch
 
 val LocalClient = staticCompositionLocalOf<ApiClient> { error("No ApiClient") }
 
-/** The view model of the current screen, made with the app's API client. */
+/** The view model of the current screen, made with the app's API client. Another [key] gets another one. */
 @Composable
-inline fun <reified VM : ViewModel> shopViewModel(noinline create: CreationExtras.(ApiClient) -> VM): VM {
+inline fun <reified VM : ViewModel> shopViewModel(key: String? = null, noinline create: CreationExtras.(ApiClient) -> VM): VM {
     val client = LocalClient.current
-    return viewModel(factory = viewModelFactory { initializer { create(client) } })
+    return viewModel(key = key, factory = viewModelFactory { initializer { create(client) } })
 }
 
 /** Something that comes from the server. */
