@@ -71,7 +71,7 @@ class WorkTest {
         compose.onNodeWithContentDescription(description).performClick()
     }
     /** Lets the app work while it waits. */
-    private fun until(condition: () -> Boolean) = compose.waitUntil(5_000) { compose.waitForIdle(); condition() }
+    private fun until(patience: Long = 5_000, condition: () -> Boolean) = compose.waitUntil(patience) { compose.waitForIdle(); condition() }
 
     private fun locatable() {
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
@@ -197,8 +197,9 @@ class WorkTest {
         see("This delivery is no longer available.")
         see("New deliveries appear here.")
 
-        store.assignment = offer.copy(id = "a1")
-        until { runCatching { compose.onNodeWithText("Decline").assertExists() }.isSuccess }
+        store.assignment = offer
+        // The app asks for new offers every five seconds.
+        until(patience = 20_000) { runCatching { compose.onNodeWithText("Decline").assertExists() }.isSuccess }
         scrollAndTap("Decline")
         see("New deliveries appear here.")
         assertNull(store.assignment)
