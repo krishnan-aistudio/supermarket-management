@@ -24,6 +24,11 @@ class ImageStoreTest {
         }
 
         @Override
+        public byte[] get(String key) {
+            return files.get(key);
+        }
+
+        @Override
         public void delete(String key) {
             files.remove(key);
         }

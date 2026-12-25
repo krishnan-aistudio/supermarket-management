@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.supermarket.platform.notification.application.NotificationService;
@@ -15,6 +14,7 @@ import com.supermarket.platform.notification.application.PushSender.Result;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
@@ -49,7 +49,7 @@ class NotificationIT extends IntegrationTest {
         when(sender.send(any(), any(), any(), any(), any())).thenReturn(Result.SENT);
         Phone asha = phone();
         assertThat(notifyAndSend(asha)).isEqualTo("SENT");
-        verify(sender).send(eq(asha.installation()), eq("orders"), eq("Order 1"), eq("On its way"), eq(Map.of("orderId", "1")));
+        Mockito.verify(sender).send(eq(asha.installation()), eq("orders"), eq("Order 1"), eq("On its way"), eq(Map.of("orderId", "1")));
     }
 
     @Test
@@ -71,6 +71,6 @@ class NotificationIT extends IntegrationTest {
         Phone asha = phone();
         jdbc.update("update auth_sessions set revoked_at = now() where user_id = ?", asha.user());
         assertThat(notifyAndSend(asha)).isEqualTo("SKIPPED");
-        verify(sender, never()).send(eq(asha.installation()), any(), any(), any(), any());
+        Mockito.verify(sender, never()).send(eq(asha.installation()), any(), any(), any(), any());
     }
 }
