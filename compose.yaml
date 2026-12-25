@@ -29,8 +29,8 @@ services:
     ports: ["127.0.0.1:8025:8025"]
 
   backend:
-    # Built by GitHub. Add --build to use your own code instead.
-    image: ghcr.io/krishnan-aistudio/supermarket-backend:latest
+    # The image from the "latest build" page once it is loaded, or else built here. See the README.
+    image: localhost/supermarket-backend
     build: ./backend
     ports: ["127.0.0.1:8080:8080", "127.0.0.1:8081:8081"]
     environment:
@@ -71,7 +71,7 @@ services:
 
   # The customer website: http://localhost:3000
   web:
-    image: ghcr.io/krishnan-aistudio/supermarket-web:latest
+    image: localhost/supermarket-web
     build:
       context: ./web
       dockerfile: customer/Dockerfile
