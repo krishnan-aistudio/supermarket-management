@@ -28,6 +28,10 @@ android {
         manifestPlaceholders["mapsApiKey"] = mapsApiKey
         buildConfigField("boolean", "HAS_MAPS", mapsApiKey.isNotEmpty().toString())
     }
+    signingConfigs.getByName("debug") {
+        // The same key everywhere, so that a new test build installs over the last one. It is public: never use it for a release.
+        storeFile = rootProject.file("debug.keystore")
+    }
     buildTypes {
         debug {
             // 10.0.2.2 is this computer, seen from the Android emulator.

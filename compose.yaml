@@ -29,6 +29,8 @@ services:
     ports: ["127.0.0.1:8025:8025"]
 
   backend:
+    # Built by GitHub. Add --build to use your own code instead.
+    image: ghcr.io/krishnan-aistudio/supermarket-backend:latest
     build: ./backend
     ports: ["127.0.0.1:8080:8080", "127.0.0.1:8081:8081"]
     environment:
@@ -69,6 +71,7 @@ services:
 
   # The customer website: http://localhost:3000
   web:
+    image: ghcr.io/krishnan-aistudio/supermarket-web:latest
     build:
       context: ./web
       dockerfile: customer/Dockerfile
