@@ -4,9 +4,12 @@ import { createBrowserRouter, type RouteObject, RouterProvider, useRouteError } 
 import { Layout } from './components/Layout.tsx';
 import { LoadFailed } from './components/ui.tsx';
 import { Account, Details, Preferences } from './pages/Account.tsx';
+import { Cart } from './pages/Cart.tsx';
 import { Categories } from './pages/Categories.tsx';
 import { Home } from './pages/Home.tsx';
 import { NotFound } from './pages/NotFound.tsx';
+import { Order } from './pages/Order.tsx';
+import { Orders } from './pages/Orders.tsx';
 import { Product } from './pages/Product.tsx';
 import { Products } from './pages/Products.tsx';
 import { SetPassword, SignIn } from './pages/SignIn.tsx';
@@ -31,6 +34,9 @@ export const routes: RouteObject[] = [{
     { path: 'category/:slug', element: <Products /> },
     { path: 'products', element: <Products /> },
     { path: 'product/:slug', element: <Product /> },
+    { path: 'cart', element: <Cart /> },
+    // Loaded on demand, because the address form brings the map with it.
+    { path: 'checkout', lazy: async () => ({ Component: (await import('./pages/Checkout.tsx')).Checkout }) },
     { path: 'sign-in', element: <SignIn /> },
     { path: 'account/set-password', element: <SetPassword /> },
     {
@@ -38,7 +44,8 @@ export const routes: RouteObject[] = [{
       element: <Account />,
       children: [
         { index: true, element: <Details /> },
-        // Loaded on demand, because it brings the map with it.
+        { path: 'orders', element: <Orders /> },
+        { path: 'orders/:id', element: <Order /> },
         { path: 'addresses', lazy: async () => ({ Component: (await import('./pages/Addresses.tsx')).Addresses }) },
         { path: 'preferences', element: <Preferences /> },
       ],

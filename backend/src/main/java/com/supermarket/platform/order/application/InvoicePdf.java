@@ -163,8 +163,12 @@ class InvoicePdf {
     }
 
     private void total(PdfPTable table, String label, BigDecimal value) {
-        table.addCell(plain(new Phrase(label, text(9.5f, INK)), Element.ALIGN_LEFT));
-        table.addCell(plain(new Phrase(value.toPlainString(), text(9.5f, INK)), Element.ALIGN_RIGHT));
+        PdfPCell name = cell(new Phrase(label, text(9.5f, INK)), Element.ALIGN_LEFT);
+        PdfPCell amount = cell(new Phrase(value.toPlainString(), text(9.5f, INK)), Element.ALIGN_RIGHT);
+        name.setBorder(PdfPCell.NO_BORDER);
+        amount.setBorder(PdfPCell.NO_BORDER);
+        table.addCell(name);
+        table.addCell(amount);
     }
 
     /** What GST rules want to see: the tax for each rate, and who gets it. */

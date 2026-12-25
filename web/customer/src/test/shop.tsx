@@ -1,4 +1,4 @@
-import type { ProductCard, ProductDetail, TokenResponse, UserResponse, VariantView } from '@supermarket/shared';
+import type { CartLine, CartView, OrderDetail, ProductCard, ProductDetail, TokenResponse, UserResponse, VariantView } from '@supermarket/shared';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
@@ -10,7 +10,7 @@ type Handler = (request: { url: URL; body: unknown }) => Reply;
 
 /** Stands in for the backend. Handlers are named like 'GET /api/v1/home'; anything unnamed answers 404. */
 export function serve(handlers: Record<string, unknown>) {
-  const requests: { name: string; url: URL; body: unknown }[] = [];
+  const requests: { name: string; url: URL; body: unknown; headers: Headers }[] = [];
   const all: Record<string, unknown> = {
     'GET /api/v1/store': { name: 'Test Store', address: '1 Main Road', city: 'Kochi', pincode: '682031' },
     'GET /api/v1/brands': [],
@@ -21,8 +21,8 @@ export function serve(handlers: Record<string, unknown>) {
     const url = new URL(request.url);
     const name = `${request.method} ${url.pathname}`;
     const text = await request.text();
-    const body: unknown = text ? JSON.parse(text) : undefined;
-    requests.push({ name, url, body });
+    const body: unknown = request.headers.get('Content-Type')?.startsWith('application/json') ? JSON.parse(text) : text || undefined;
+    requests.push({ name, url, body, headers: request.headers });
     const handler = all[name];
     const reply: Reply = typeof handler === 'function' ? (handler as Handler)({ url, body })
       : name in all ? { body: handler } : { status: 404, body: { code: 'NOT_FOUND', detail: 'Not found.' } };
@@ -63,3 +63,27 @@ export const milk = {
 
 export const page = (items: ProductCard[], number = 0, totalPages = 1, totalItems = items.length) =>
   ({ items, page: number, size: 24, totalItems, totalPages });
+
+export const line = (over: Partial<CartLine> = {}): CartLine => ({
+  variantId: 'v1', slug: 'milk', name: 'Full cream milk', variantName: '500 ml', soldByWeight: false, quantity: 2, availableStock: 40, mrp: 36,
+  unitPrice: 30, lineTotal: 60, ...over,
+});
+
+export const cartOf = (items: CartLine[], over: Partial<CartView> = {}): CartView => {
+  const total = items.reduce((sum, item) => sum + item.lineTotal, 0);
+  return { items, mrpTotal: total, itemsTotal: total, discount: 0, taxes: [], taxTotal: 0, total, canCheckout: items.length > 0, ...over };
+};
+
+export const home = {
+  id: 'a1', label: 'Home', recipientName: 'Asha Menon', recipientPhone: '+919876543210', line1: '12 Lake View', city: 'Kochi', state: 'Kerala',
+  pincode: '682031', isDefault: true,
+};
+
+export const order = (over: Partial<OrderDetail> = {}): OrderDetail => ({
+  id: 'o1', orderNumber: 'ORD-000042', placedAt: '2026-12-25T05:00:00Z', status: 'ORDER_PLACED', paymentMethod: 'COD', paymentStatus: 'PENDING',
+  delivery: { type: 'STANDARD', date: '2030-01-05', startsAt: '09:00:00', endsAt: '11:00:00' }, address: home,
+  items: [{ id: 'i1', variantId: 'v1', slug: 'milk', name: 'Full cream milk', variantName: '500 ml', sku: 'MLK-500', quantity: 2, mrp: 36, unitPrice: 30,
+    discount: 0, lineTotal: 60 }],
+  itemsTotal: 60, discount: 0, deliveryFee: 30, taxes: [], taxTotal: 0, total: 90, timeline: [{ status: 'ORDER_PLACED', at: '2026-12-25T05:00:00Z' }],
+  refunds: [], issues: [], canCancel: true, canReportIssue: false, ...over,
+});

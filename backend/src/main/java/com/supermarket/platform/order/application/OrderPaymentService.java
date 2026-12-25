@@ -6,7 +6,7 @@ import com.supermarket.platform.order.domain.CustomerOrder.PaymentStatus;
 import com.supermarket.platform.order.domain.CustomerOrderRepository;
 import com.supermarket.platform.order.domain.OrderStatus;
 import com.supermarket.platform.payment.application.PaymentService;
-import com.supermarket.platform.payment.application.PaymentService.Session;
+import com.supermarket.platform.payment.application.PaymentService.PaymentSession;
 import com.supermarket.platform.payment.application.RefundCompleted;
 import com.supermarket.platform.payment.application.RefundService;
 import com.supermarket.platform.payment.application.WebhookLog;
@@ -56,7 +56,7 @@ public class OrderPaymentService {
     }
 
     /** What the app needs to open the gateway's payment page. */
-    public Session open(UUID userId, UUID orderId) {
+    public PaymentSession open(UUID userId, UUID orderId) {
         CustomerOrder order = own(userId, orderId);
         if (!order.isAwaitingPayment() || !clock.instant().isBefore(order.getPaymentDueAt())) {
             throw ApiException.conflict("NOT_PAYABLE", order.getPaymentStatus() == PaymentStatus.PAID

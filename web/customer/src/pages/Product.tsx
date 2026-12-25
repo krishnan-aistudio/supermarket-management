@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Check, ChevronRight } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
+import { CartButton } from '../components/CartButton.tsx';
 import { useTitle } from '../components/Layout.tsx';
 import { FoodMark, OfferTag, Picture, Price } from '../components/ProductCard.tsx';
 import { ProductRail } from '../components/Rail.tsx';
@@ -99,6 +100,8 @@ function Details({ product }: { product: ProductDetail }) {
               </div>
             </fieldset>
           )}
+
+          <div className="mt-7 max-w-72"><CartButton key={variant.id} name={product.name} variant={variant} large /></div>
 
           {product.description && <p className="mt-7 max-w-prose text-lg leading-relaxed whitespace-pre-line">{product.description}</p>}
 

@@ -140,7 +140,7 @@ class OrderController {
 
     @Operation(summary = "Open the online payment of an order", description = "Also to try again after a payment failed.")
     @PostMapping("/{id}/payment")
-    PaymentService.Session openPayment(@PathVariable UUID id) {
+    PaymentService.PaymentSession openPayment(@PathVariable UUID id) {
         return payments.open(CurrentUser.get().id(), id);
     }
 

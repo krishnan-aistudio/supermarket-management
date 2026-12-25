@@ -1779,6 +1779,32 @@
         "required" : [ "paymentId", "signature" ],
         "type" : "object"
       },
+      "PaymentSession" : {
+        "properties" : {
+          "amount" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "currency" : {
+            "type" : "string"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "method" : {
+            "enum" : [ "COD", "CASH", "UPI", "CARD" ],
+            "type" : "string"
+          },
+          "provider" : {
+            "type" : "string"
+          },
+          "providerOrderId" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "amount", "currency", "key", "method", "provider", "providerOrderId" ],
+        "type" : "object"
+      },
       "PersonalHomeView" : {
         "properties" : {
           "frequentlyOrdered" : {
@@ -2610,32 +2636,6 @@
           }
         },
         "required" : [ "roles" ],
-        "type" : "object"
-      },
-      "Session" : {
-        "properties" : {
-          "amount" : {
-            "format" : "int64",
-            "type" : "integer"
-          },
-          "currency" : {
-            "type" : "string"
-          },
-          "key" : {
-            "type" : "string"
-          },
-          "method" : {
-            "enum" : [ "COD", "CASH", "UPI", "CARD" ],
-            "type" : "string"
-          },
-          "provider" : {
-            "type" : "string"
-          },
-          "providerOrderId" : {
-            "type" : "string"
-          }
-        },
-        "required" : [ "amount", "currency", "key", "method", "provider", "providerOrderId" ],
         "type" : "object"
       },
       "SimulatedPaymentRequest" : {
@@ -7543,7 +7543,7 @@
             "content" : {
               "*/*" : {
                 "schema" : {
-                  "$ref" : "#/components/schemas/Session"
+                  "$ref" : "#/components/schemas/PaymentSession"
                 }
               }
             },

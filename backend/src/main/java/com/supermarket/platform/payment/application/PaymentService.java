@@ -34,7 +34,7 @@ import org.springframework.util.Assert;
 public class PaymentService {
 
     /** What an app needs to open the payment page. {@code amount} is in paise. */
-    public record Session(String provider, String key, String providerOrderId, long amount, String currency, Method method) {
+    public record PaymentSession(String provider, String key, String providerOrderId, long amount, String currency, Method method) {
     }
 
     private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
@@ -74,7 +74,7 @@ public class PaymentService {
     }
 
     /** Asks the gateway to expect this payment, the first time. Paying again after a failure uses the same one. */
-    public Session open(UUID orderId) {
+    public PaymentSession open(UUID orderId) {
         Payment payment = payments.findByOrderId(orderId).orElseThrow();
         String providerOrder = payment.getProviderOrderId();
         if (providerOrder == null) {
@@ -95,7 +95,7 @@ public class PaymentService {
                 return locked.getProviderOrderId();
             });
         }
-        return new Session(gateway().name(), gateway().publicKey(), providerOrder, payment.getAmount().movePointRight(2).longValueExact(),
+        return new PaymentSession(gateway().name(), gateway().publicKey(), providerOrder, payment.getAmount().movePointRight(2).longValueExact(),
                 "INR", payment.getMethod());
     }
 
