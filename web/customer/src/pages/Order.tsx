@@ -6,12 +6,14 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { useTitle } from '../components/Layout.tsx';
 import { usePayment } from '../components/Payment.tsx';
 import { Picture } from '../components/ProductCard.tsx';
+import { Tracking } from '../components/Tracking.tsx';
 import { Totals } from '../components/Totals.tsx';
 import { Button, Dialog, ErrorNote, Field, LoadFailed, Select } from '../components/ui.tsx';
 import { notify } from '../components/Notices.tsx';
 import { dateTime, dayName, orderStatus, paymentMethod, rupees, timeOfDay, timeRange } from '../lib/format.ts';
 import { cartQuery, orderQuery } from '../lib/queries.ts';
 import { client } from '../lib/shop.ts';
+import { useTracking } from '../lib/tracking.ts';
 import { useCustomer } from './Account.tsx';
 import { NotFound } from './NotFound.tsx';
 
@@ -30,6 +32,7 @@ function Details({ order, user }: { order: OrderDetail; user: UserResponse }) {
   const justPlaced = !!(useLocation().state as { placed?: boolean } | null)?.placed;
   const [open, setOpen] = useState<'cancel' | 'report' | null>(null);
   const { pay, dialog } = usePayment(user);
+  const tracking = useTracking(user.id, order);
   const { delivery, address } = order;
   const when = delivery.type === 'EXPRESS' ? 'Express' : `${dayName(delivery.date!)}, ${timeRange({ startsAt: delivery.startsAt!, endsAt: delivery.endsAt! })}`;
   return (
@@ -48,6 +51,8 @@ function Details({ order, user }: { order: OrderDetail; user: UserResponse }) {
         </div>
       )}
       {order.cancellationReason && <p className="mt-4 rounded-xl bg-raised px-5 py-4">Reason: {order.cancellationReason}</p>}
+
+      {tracking && <Tracking tracking={tracking} />}
 
       <Actions order={order} userId={user.id} open={setOpen} />
 

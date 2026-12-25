@@ -7,6 +7,8 @@ import { defineConfig } from 'vitest/config';
 // and the API doesn't need to allow the dev server as another site.
 const backend: ProxyOptions = {
   target: process.env.BACKEND_URL ?? 'http://localhost:8080',
+  // For live tracking.
+  ws: true,
   configure: (proxy) => proxy.on('proxyReq', (request) => request.removeHeader('origin')),
 };
 

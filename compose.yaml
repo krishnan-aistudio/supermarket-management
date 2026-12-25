@@ -61,6 +61,8 @@ services:
       RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
       RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
       DELIVERY_GST_RATE: ${DELIVERY_GST_RATE:-18}
+      PUSH_PROVIDER: ${PUSH_PROVIDER:-none}
+      FCM_SERVICE_ACCOUNT: ${FCM_SERVICE_ACCOUNT:-}
       # The website's container is a proxy in front of this one, and passes on each visitor's address.
       FORWARD_HEADERS_STRATEGY: native
     volumes: ["media:/app/media"]
