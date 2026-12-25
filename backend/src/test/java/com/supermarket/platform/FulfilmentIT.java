@@ -90,8 +90,10 @@ class FulfilmentIT extends OrderFixture {
         pay(asha, id);
         staff(id, "confirm");
         staff(id, "start-picking");
-        String riceItem = order.text("/items/0/id");
-        String teaItem = order.text("/items/1/id");
+        // Orders list their products by name, and these have random ones.
+        int first = order.text("/items/0/variantId").equals(rice) ? 0 : 1;
+        String riceItem = order.text("/items/" + first + "/id");
+        String teaItem = order.text("/items/" + (1 - first) + "/id");
         assertThat(pack(id, riceItem, 3).code()).isEqualTo("TOO_MANY_PICKED");
         assertThat(pack(id, asha.addressId(), 1).code()).isEqualTo("UNKNOWN_ITEM");
         assertThat(pack(id, riceItem, 0, teaItem, 0).code()).isEqualTo("NOTHING_PICKED");

@@ -201,6 +201,22 @@ function Cancel(props: ActionProps) {
   );
 }
 
+/** Phones take pictures that are far larger than anyone needs to see a torn pack. */
+async function shrink(photo: File): Promise<Blob> {
+  try {
+    const picture = await createImageBitmap(photo);
+    const scale = Math.min(1, 1600 / Math.max(picture.width, picture.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(picture.width * scale);
+    canvas.height = Math.round(picture.height * scale);
+    canvas.getContext('2d')!.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    return await new Promise((resolve) => canvas.toBlob((small) => resolve(small ?? photo), 'image/jpeg', 0.85));
+  } catch {
+    // Not a picture this browser can read. The server says what it takes.
+    return photo;
+  }
+}
+
 function Report(props: ActionProps) {
   const { order, close } = props;
   const received = order.items.filter((item) => (item.pickedQuantity ?? item.quantity) > 0);
@@ -217,7 +233,7 @@ function Report(props: ActionProps) {
       const photo = form.get('photo') as File;
       const parts = new FormData();
       parts.append('report', new Blob([JSON.stringify(body)], { type: 'application/json' }));
-      if (photo.size > 0) parts.append('file', photo);
+      if (photo.size > 0) parts.append('file', await shrink(photo));
       return (await client.POST('/api/v1/orders/{id}/issues', {
         params: { path: { id: order.id } }, body: { report: body }, bodySerializer: () => parts,
       })).data!;

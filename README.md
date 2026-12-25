@@ -2,9 +2,9 @@
 
 Supermarket management and grocery delivery: online ordering, stock, billing, and a delivery fleet with live tracking.
 
-**Status: Phase 2 of 7.** Customers can browse the shop on the website and in the Android app, and manage their account.
-The backend has the catalogue, stock and purchasing behind it. There is no cart yet: ordering and payment are Phase 3.
-Staff work with products and stock through the API until the admin website in Phase 5.
+**Status: Phase 3 of 7.** Customers can fill a cart, check out, pay by UPI, card or cash, and follow, cancel, repeat or
+complain about an order, on the website and in the Android app. Staff confirm, pack and refund orders through the API until
+the admin website in Phase 5. Delivery partners and live tracking are Phase 4.
 
 - [Architecture](docs/architecture.md)
 - [Database diagrams](docs/database.md)
@@ -18,7 +18,8 @@ You need Docker.
 3. Open the shop at http://localhost:3000, and the API docs at http://localhost:8080/swagger-ui.html
 
 With `DEMO_DATA=true`, an empty database is filled with 61 sample products, stock, banners and a customer with past
-orders. Sign in as that customer with the mobile number 9876543210.
+orders. Sign in as that customer with the mobile number 9876543210. The sample shop delivers to PIN codes 682001 to 682040,
+and the coupon `NILA10` works there. Payments are pretended: you choose whether each one works.
 
 In development no SMS is sent. Codes appear in the log: `docker compose logs backend | grep "code for"`.
 Emails appear at http://localhost:8025.
@@ -86,6 +87,37 @@ phone on a USB cable, run `adb reverse tcp:8080 tcp:8080` and put `apiUrl=http:/
 - **One by one:** `POST /api/v1/admin/products`, then upload pictures to it.
 - **From a spreadsheet:** `GET /api/v1/admin/products/import/template` gives a file with the right columns. Fill it in
   and send it to `POST /api/v1/admin/products/import`. A file with mistakes changes nothing, and the reply lists each bad row.
+
+## Set up delivery and coupons
+
+Nobody can order until there is a delivery zone. All of these are in the API docs.
+
+- **Zones:** `POST /api/v1/admin/delivery/zones` sets the PIN codes, smallest order, fee, free delivery and express fee.
+- **Times:** `POST /api/v1/admin/delivery/zones/{id}/slots` sets a zone's delivery times and how many orders each can take.
+- **Coupons:** `POST /api/v1/admin/coupons`.
+
+## Handle an order
+
+| Step | Call under `/api/v1/admin` |
+|---|---|
+| See new orders | `GET /orders`, filtered by status, date or payment |
+| Accept, or refuse | `POST /orders/{id}/confirm`, `POST /orders/{id}/cancel` |
+| Pick and pack | `POST /orders/{id}/start-picking`, `/pack` with what was missing, `/ready` |
+| Deliver, until Phase 4 | `POST /orders/{id}/delivery-status` |
+| Print the invoice | `GET /orders/{id}/invoice`, once the goods have left the store |
+| Refund | `POST /orders/{id}/refunds`, and `POST /refunds/{id}/paid` after giving back cash |
+| Answer complaints | `GET /order-issues`, then `/order-issues/{id}/approve` or `/reject` |
+
+## Take real payments
+
+1. Open a [Razorpay](https://razorpay.com) account and create test keys first.
+2. In `.env`, set `PAYMENT_PROVIDER=razorpay`, `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`.
+3. In the Razorpay dashboard, add a webhook for `https://<your address>/api/v1/payments/webhook` with the events
+   `payment.captured`, `payment.failed`, `refund.processed` and `refund.failed`. Put its secret in `RAZORPAY_WEBHOOK_SECRET`.
+4. Turn on automatic capture, and try a payment and a refund with the test keys before switching to live ones.
+
+Set the store's GSTIN before the first sale, because only then is the bill called a tax invoice. `DELIVERY_GST_RATE` is the
+GST inside the delivery fee. It is 18% unless you change it: ask your accountant.
 
 ## Turn on maps
 
