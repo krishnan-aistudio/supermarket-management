@@ -68,7 +68,7 @@ class OrderAdminController {
                        List<@NotNull @Valid PickedItemRequest> shortItems) {
     }
 
-    enum DeliveryReport { OUT_FOR_DELIVERY, DELIVERED, DELIVERY_FAILED, RETURNED }
+    enum DeliveryReport { PICKED_UP, OUT_FOR_DELIVERY, ARRIVING_SOON, DELIVERED, DELIVERY_FAILED, RETURNED }
 
     record DeliveryReportRequest(@NotNull DeliveryReport status, @Size(max = 300) String note,
                                  @Schema(description = "For RETURNED: the goods can be sold again") boolean restock) {
@@ -169,7 +169,7 @@ class OrderAdminController {
         return queries.forStaff(id);
     }
 
-    @Operation(summary = "Report how a delivery went", description = "The invoice is issued when the order goes out. For cash on delivery, DELIVERED means the cash was received.")
+    @Operation(summary = "Report how a delivery went", description = "For when the delivery partner cannot do it in the app. The invoice is issued when the order goes out. For cash on delivery, DELIVERED means the cash was received.")
     @PostMapping("/orders/{id}/delivery-status")
     @PreAuthorize("hasAuthority('delivery:manage')")
     StaffOrderDetail reportDelivery(@PathVariable UUID id, @Valid @RequestBody DeliveryReportRequest request) {

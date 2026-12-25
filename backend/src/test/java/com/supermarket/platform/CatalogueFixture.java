@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 /** Sets up the store and makes products through the real admin API. Every name is unique, because tests share a database. */
 abstract class CatalogueFixture extends IntegrationTest {
@@ -17,11 +18,14 @@ abstract class CatalogueFixture extends IntegrationTest {
     }
 
     private static String sharedAdmin;
+    /** Test classes with a setup of their own run against another database, which needs its own administrator. */
+    private static JdbcTemplate sharedDatabase;
     protected String admin;
 
     @BeforeEach
     void signInAdminAndSetUpStore() {
-        if (sharedAdmin == null) {
+        if (sharedDatabase != jdbc) {
+            sharedDatabase = jdbc;
             sharedAdmin = adminToken();
             put("/admin/store", sharedAdmin, Map.of("name", "Test store", "addressLine1", "1 Main Road", "city", "Kochi",
                     "stateCode", "32", "pincode", "682001", "latitude", 9.93, "longitude", 76.26));

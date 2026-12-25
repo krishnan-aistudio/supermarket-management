@@ -19,6 +19,7 @@ import java.time.Clock;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
@@ -35,17 +36,19 @@ class OrderChanges {
     private final CouponService coupons;
     private final PaymentService payments;
     private final RefundService refunds;
+    private final ApplicationEventPublisher events;
     private final JdbcClient jdbc;
     private final Clock clock;
 
     OrderChanges(CustomerOrderRepository orders, StockService stock, SlotService slots, CouponService coupons, PaymentService payments,
-                 RefundService refunds, JdbcClient jdbc, Clock clock) {
+                 RefundService refunds, ApplicationEventPublisher events, JdbcClient jdbc, Clock clock) {
         this.orders = orders;
         this.stock = stock;
         this.slots = slots;
         this.coupons = coupons;
         this.payments = payments;
         this.refunds = refunds;
+        this.events = events;
         this.jdbc = jdbc;
         this.clock = clock;
     }
@@ -59,8 +62,10 @@ class OrderChanges {
             throw ApiException.conflict("WRONG_ORDER_STATUS", "This order is " + words(order.getStatus()) + ", so it cannot become "
                     + words(status) + ".");
         }
-        recordStatus(order.getId(), order.getStatus(), status, note);
+        OrderStatus before = order.getStatus();
+        recordStatus(order.getId(), before, status, note);
         order.setStatus(status);
+        events.publishEvent(new OrderStatusChanged(order.getId(), order.getUserId(), order.getOrderNumber(), before, status, note));
     }
 
     void recordStatus(UUID orderId, OrderStatus from, OrderStatus to, String note) {

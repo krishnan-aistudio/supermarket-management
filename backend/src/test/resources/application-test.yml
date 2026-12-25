@@ -17,6 +17,10 @@ app:
     refund-check-every: 1h
   checkout:
     unpaid-check-every: 1h
+  dispatch:
+    check-every: 1h
+  push:
+    check-every: 1h
   sms:
     provider: test
 management:

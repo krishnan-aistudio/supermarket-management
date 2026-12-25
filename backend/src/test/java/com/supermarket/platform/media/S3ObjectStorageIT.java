@@ -32,6 +32,10 @@ class S3ObjectStorageIT {
             assertThat(stored.headers().firstValue("Content-Type")).contains("image/jpeg");
             assertThat(stored.headers().firstValue("Cache-Control").orElse("")).contains("immutable");
 
+            storage.put("private/licences/1/large.jpg", new byte[] {4, 5}, "image/jpeg");
+            assertThat(storage.get("private/licences/1/large.jpg")).containsExactly(4, 5);
+            assertThat(fetch(endpoint.resolve("/pictures/private/licences/1/large.jpg")).headers().firstValue("Cache-Control")).contains("private, no-store");
+
             storage.delete("products/1/large.jpg");
             assertThat(fetch(endpoint.resolve("/pictures/products/1/large.jpg")).statusCode()).isEqualTo(404);
             storage.destroy();

@@ -2,6 +2,7 @@ package com.supermarket.platform.delivery.application;
 
 import com.supermarket.platform.audit.application.AuditService;
 import com.supermarket.platform.common.error.ApiException;
+import com.supermarket.platform.common.geo.GeoPoint;
 import com.supermarket.platform.delivery.domain.DeliverySlot;
 import com.supermarket.platform.delivery.domain.DeliverySlotRepository;
 import com.supermarket.platform.delivery.domain.DeliveryZone;
@@ -24,8 +25,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ZoneService {
 
-    private static final double EARTH_RADIUS_KM = 6371;
-
     private final DeliveryZoneRepository zones;
     private final DeliverySlotRepository slots;
     private final StoreService stores;
@@ -45,8 +44,9 @@ public class ZoneService {
     @Transactional(readOnly = true)
     public Optional<DeliveryZone> zoneFor(String pincode, BigDecimal latitude, BigDecimal longitude) {
         Store store = stores.current();
-        Double distance = latitude == null ? null : distanceKm(store.getDetails().latitude().doubleValue(),
-                store.getDetails().longitude().doubleValue(), latitude.doubleValue(), longitude.doubleValue());
+        GeoPoint address = GeoPoint.of(latitude, longitude);
+        Double distance = address == null ? null
+                : address.kmTo(GeoPoint.of(store.getDetails().latitude(), store.getDetails().longitude()));
         return zones.findByStoreIdOrderByDetailsName(store.getId()).stream()
                 .filter(zone -> zone.getDetails().active() && zone.covers(pincode, distance))
                 .min(Comparator.comparing((DeliveryZone zone) -> zone.getPincodes().isEmpty())
@@ -127,14 +127,5 @@ public class ZoneService {
                 });
             }
         }
-    }
-
-    /** As the crow flies. */
-    static double distanceKm(double lat1, double lon1, double lat2, double lon2) {
-        double dLat = Math.toRadians(lat2 - lat1);
-        double dLon = Math.toRadians(lon2 - lon1);
-        double a = Math.pow(Math.sin(dLat / 2), 2)
-                + Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.pow(Math.sin(dLon / 2), 2);
-        return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(a));
     }
 }

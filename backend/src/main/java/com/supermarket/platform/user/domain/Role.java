@@ -15,6 +15,7 @@ public class Role {
 
     public static final String CUSTOMER = "CUSTOMER";
     public static final String ADMIN = "ADMIN";
+    public static final String DELIVERY_PARTNER = "DELIVERY_PARTNER";
 
     @Id
     private Short id;

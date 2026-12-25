@@ -4,7 +4,10 @@ import java.util.EnumSet;
 import java.util.Map;
 import java.util.Set;
 
-/** The life of an order. {@link #next} is the only place that says what may follow what. */
+/**
+ * The life of an order. {@link #next} is the only place that says what may follow what. An order that is on its way goes back
+ * to READY_FOR_DISPATCH when another delivery partner has to take over.
+ */
 public enum OrderStatus {
     ORDER_PLACED, ORDER_CONFIRMED, PICKING_IN_PROGRESS, PACKED, READY_FOR_DISPATCH, DELIVERY_ASSIGNED, PICKED_UP,
     OUT_FOR_DELIVERY, ARRIVING_SOON, DELIVERED, DELIVERY_FAILED, RETURNED, CANCELLED;
@@ -16,10 +19,10 @@ public enum OrderStatus {
             Map.entry(PACKED, EnumSet.of(READY_FOR_DISPATCH, CANCELLED)),
             Map.entry(READY_FOR_DISPATCH, EnumSet.of(DELIVERY_ASSIGNED, OUT_FOR_DELIVERY, CANCELLED)),
             Map.entry(DELIVERY_ASSIGNED, EnumSet.of(READY_FOR_DISPATCH, PICKED_UP, CANCELLED)),
-            Map.entry(PICKED_UP, EnumSet.of(OUT_FOR_DELIVERY)),
-            Map.entry(OUT_FOR_DELIVERY, EnumSet.of(ARRIVING_SOON, DELIVERED, DELIVERY_FAILED)),
-            Map.entry(ARRIVING_SOON, EnumSet.of(DELIVERED, DELIVERY_FAILED)),
-            Map.entry(DELIVERY_FAILED, EnumSet.of(OUT_FOR_DELIVERY, RETURNED)),
+            Map.entry(PICKED_UP, EnumSet.of(READY_FOR_DISPATCH, OUT_FOR_DELIVERY)),
+            Map.entry(OUT_FOR_DELIVERY, EnumSet.of(READY_FOR_DISPATCH, ARRIVING_SOON, DELIVERED, DELIVERY_FAILED)),
+            Map.entry(ARRIVING_SOON, EnumSet.of(READY_FOR_DISPATCH, DELIVERED, DELIVERY_FAILED)),
+            Map.entry(DELIVERY_FAILED, EnumSet.of(READY_FOR_DISPATCH, OUT_FOR_DELIVERY, RETURNED)),
             Map.entry(DELIVERED, EnumSet.noneOf(OrderStatus.class)),
             Map.entry(RETURNED, EnumSet.noneOf(OrderStatus.class)),
             Map.entry(CANCELLED, EnumSet.noneOf(OrderStatus.class)));
