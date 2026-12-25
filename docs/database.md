@@ -545,6 +545,8 @@ erDiagram
         timestamptz cancelled_at
         varchar cancellation_reason
         timestamptz delivered_at
+        numeric delivery_gst_rate
+        timestamptz payment_due_at
     }
     order_items {
         uuid id PK
@@ -562,6 +564,8 @@ erDiagram
         numeric gst_rate
         numeric tax_amount
         numeric line_total
+        numeric cess_rate
+        numeric cess_amount
     }
     order_status_history {
         bigint id PK
@@ -693,6 +697,7 @@ erDiagram
         numeric total_amount
         varchar pdf_key
         timestamptz issued_at
+        jsonb seller
     }
     invoice_sequences {
         uuid store_id PK, FK

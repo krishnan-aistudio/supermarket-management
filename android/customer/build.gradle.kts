@@ -23,8 +23,8 @@ android {
         applicationId = "com.supermarket.customer"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.2.0"
+        versionCode = 2
+        versionName = "0.3.0"
         manifestPlaceholders["mapsApiKey"] = mapsApiKey
         buildConfigField("boolean", "HAS_MAPS", mapsApiKey.isNotEmpty().toString())
     }
@@ -38,7 +38,7 @@ android {
             buildConfigField("String", "API_URL", "\"${setting("releaseApiUrl").orEmpty()}\"")
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
     buildFeatures {
@@ -61,6 +61,11 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.okhttp)
     implementation(libs.maps.compose)
+    implementation(libs.razorpay.checkout)
+    constraints {
+        // Razorpay asks for the "latest" version of this part, which would change under our feet.
+        implementation(libs.razorpay.core) { version { strictly(libs.versions.razorpay.core.get()) } }
+    }
     debugImplementation(libs.compose.tooling)
     debugImplementation(libs.compose.ui.test.manifest)
 

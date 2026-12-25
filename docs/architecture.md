@@ -36,7 +36,7 @@ holds the customer's WebSocket.
 
 ```
 supermarket-platform/
-├── backend/                     Phases 1 and 2
+├── backend/                     Phases 1 to 3
 │   ├── src/main/java/com/supermarket/platform/
 │   │   ├── common/              Errors, paging, rate limits, validation, request ids
 │   │   ├── audit/               Audit trail
@@ -49,27 +49,31 @@ supermarket-platform/
 │   │   ├── media/               Checks, resizes and stores pictures
 │   │   ├── catalogue/           Products, sizes, categories, brands, banners, spreadsheet import
 │   │   ├── inventory/           Stock, batches and expiry, suppliers, purchase orders
+│   │   ├── delivery/            Zones, fees and time slots
+│   │   ├── marketing/           Coupons
+│   │   ├── payment/             Payments, refunds, Razorpay and the pretend gateway
+│   │   ├── cart/                Cart, prices and totals
+│   │   ├── order/               Checkout, orders, packing, invoices, complaints
 │   │   ├── storefront/          What shoppers see: home, search, filters, recommendations
 │   │   └── demo/                Sample shop for development
-│   ├── src/main/resources/db/migration/   Flyway, V1 to V11
+│   ├── src/main/resources/db/migration/   Flyway, V1 to V12
 │   ├── src/test/                Unit, architecture and integration tests
 │   └── Dockerfile
 ├── docs/                        This file, the database diagrams and their generator
 ├── compose.yaml                 The development stack
 │
 ├── web/                         One npm workspace
-│   ├── customer/                Phase 2: React, Tailwind, React Query. Served by nginx
+│   ├── customer/                Phases 2 and 3: React, Tailwind, React Query. Served by nginx
 │   ├── shared/                  API client, session, and types generated from docs/openapi.json
 │   └── admin/                   Planned, Phase 5. Includes packing and, in Phase 6, the till
 ├── android/                     One Gradle build
-│   ├── customer/                Phase 2: Compose, one view model per screen
+│   ├── customer/                Phases 2 and 3: Compose, one view model per screen
 │   ├── core/                    API client, session, colours and components
 │   └── delivery/                Planned, Phase 4
 └── infra/                       Planned, Phase 7: cloud definitions, backups, dashboards
 ```
 
-New backend modules will be `cart`, `order` and `payment` (3), `delivery` (4),
-`pos`, `marketing` and `report` (6).
+New backend modules will be `pos` and `report` (6). `delivery` grows in Phase 4 and `marketing` in Phase 6.
 
 ## Inside a module
 
@@ -121,6 +125,45 @@ gets in. An authenticator app for administrators is planned for Phase 7.
 - **Diets:** food is marked vegan, vegetarian, egg or non-vegetarian. The data does not say what is Jain, so a Jain family
   is shown all vegetarian food. That needs its own mark before anyone should rely on it.
 
+## Ordering and paying
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> ORDER_PLACED: checkout, stock reserved
+    ORDER_PLACED --> ORDER_CONFIRMED: store accepts
+    ORDER_CONFIRMED --> PICKING_IN_PROGRESS
+    PICKING_IN_PROGRESS --> PACKED: stock taken out
+    PACKED --> READY_FOR_DISPATCH
+    READY_FOR_DISPATCH --> OUT_FOR_DELIVERY: invoice written
+    OUT_FOR_DELIVERY --> DELIVERED
+    OUT_FOR_DELIVERY --> DELIVERY_FAILED
+    DELIVERY_FAILED --> RETURNED: stock put back
+    ORDER_PLACED --> CANCELLED: customer, store or no payment
+    ORDER_CONFIRMED --> CANCELLED: customer or store
+    PACKED --> CANCELLED: store, stock put back
+```
+
+- **Checkout is one transaction.** It locks the stock, reserves it, takes a place in the time slot, uses the coupon and saves
+  the order. If any part fails, nothing happened. The app sends the total the customer saw, and a different one is refused.
+- **Sending an order twice makes one order.** Each checkout has its own key, and the same key returns the first order.
+- **An online order holds its stock for 15 minutes.** Without a payment by then it is cancelled. Money that arrives later is
+  sent back by itself.
+- **A payment counts only after a check with the gateway's secret.** The app's proof and the webhook lead to the same step,
+  which happens once, whichever comes first.
+- **Customers do not pay for what was missing.** Packing with less lowers the bill. An online payment is refunded in part, and
+  less cash is collected.
+- **Customers can cancel until picking starts,** and report problems for 48 hours after delivery.
+- **Online refunds go through the gateway and are tried again** when it does not answer. Cash is given back by hand, and staff
+  record it. A returned order is not refunded by itself: a manager decides.
+- **Invoice numbers have no gaps** and start again each financial year, as in `INV2627-000001`. The invoice keeps the store's
+  details as they were that day. CGST and SGST, or IGST for another state, are worked out from the prices, which include GST.
+- **Coupons do not change** whether an order is large enough for delivery or for free delivery.
+
+Known gaps: the Razorpay connection was tested against a stand-in, not a real account. There are no GST credit notes for
+refunds after the invoice, no offering of substitutes while packing, and no opening hours for express delivery. Offers such as
+"buy one, get one" are Phase 6.
+
 ## The apps
 
 - **One address for the website and API.** nginx serves the pages and passes `/api` and `/media` to the backend, so
@@ -130,6 +173,8 @@ gets in. An authenticator app for administrators is planned for Phase 7.
   foreign scripts. Android encrypts them with a key in the Android Keystore and leaves them out of backups.
 - **Filters live in the address bar** on the website, so lists can be shared and the back button works.
 - **Position** is asked for only when a customer taps "Use where I am now".
+
+- **The payment page is the only outside script** the website allows, and only from Razorpay's addresses.
 
 ## Rules the database enforces
 

@@ -69,6 +69,8 @@ class SecurityConfig {
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.POST, PUBLIC_AUTH).permitAll()
                         .requestMatchers(HttpMethod.GET, PUBLIC_SHOP).permitAll()
+                        // Proves itself with a signature instead.
+                        .requestMatchers(HttpMethod.POST, "/api/v1/payments/webhook").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         // Served on the management port only, which must not be exposed to the internet.
                         .requestMatchers(EndpointRequest.toAnyEndpoint()).permitAll()

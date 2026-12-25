@@ -76,6 +76,55 @@ public class StockService {
         take(item, quantity, batchId, type, reference, reason);
     }
 
+    /** Promises stock to an order. It stays on the shelf, but nobody else can buy it. */
+    @Transactional
+    public void reserve(UUID variantId, BigDecimal quantity, Reference reference) {
+        ProductVariant variant = variant(variantId);
+        checkQuantity(variant, quantity);
+        InventoryItem item = lock(variantId);
+        BigDecimal available = item.getAvailableQuantity();
+        if (available.compareTo(quantity) < 0) {
+            String name = variant.getProduct().getDetails().name();
+            throw ApiException.conflict("INSUFFICIENT_STOCK", available.signum() > 0
+                    ? "Only " + plain(available) + " of " + name + " left." : name + " has just sold out.");
+        }
+        changeReserved(item, Type.RESERVE, quantity, reference);
+    }
+
+    /** Ends a promise made by {@link #reserve}. */
+    @Transactional
+    public void release(UUID variantId, BigDecimal quantity, Reference reference) {
+        changeReserved(lock(variantId), Type.RELEASE, quantity.negate(), reference);
+    }
+
+    /** Takes {@code sold} off the shelf for an order that had {@code reserved} promised to it. */
+    @Transactional
+    public void sellReserved(UUID variantId, BigDecimal reserved, BigDecimal sold, Reference reference) {
+        if (sold.signum() > 0) {
+            checkQuantity(variant(variantId), sold);
+        }
+        InventoryItem item = lock(variantId);
+        changeReserved(item, Type.RELEASE, reserved.negate(), reference);
+        if (sold.signum() > 0) {
+            take(item, sold, null, Type.ONLINE_SALE, reference, null);
+        }
+    }
+
+    /** Puts everything sold under {@code reference} back where it came from, batch by batch. Call it once per sale. */
+    @Transactional
+    public void returnSold(Reference reference, String reason) {
+        for (StockMovement sale : movements.findByReferenceTypeAndReferenceIdAndTransactionTypeOrderByInventoryId(
+                reference.type(), reference.id(), Type.ONLINE_SALE)) {
+            InventoryItem item = inventory.lockById(sale.getInventoryId()).orElseThrow();
+            BigDecimal quantity = sale.getOnHandDelta().negate();
+            StockBatch batch = sale.getBatchId() == null ? null : batches.findById(sale.getBatchId()).orElseThrow();
+            if (batch != null) {
+                batch.giveBack(quantity);
+            }
+            move(item, batch, Type.RETURN_IN, quantity, reference, reason);
+        }
+    }
+
     /** Sets the stock to what someone counted on the shelf. */
     @Transactional
     public void recordCount(UUID variantId, BigDecimal counted, String reason) {
@@ -155,7 +204,12 @@ public class StockService {
 
     private void move(InventoryItem item, StockBatch batch, Type type, BigDecimal delta, Reference reference, String reason) {
         item.changeOnHand(delta);
-        movements.save(new StockMovement(item, batch, type, delta, reference, reason));
+        movements.save(new StockMovement(item, batch, type, delta, BigDecimal.ZERO, reference, reason));
+    }
+
+    private void changeReserved(InventoryItem item, Type type, BigDecimal delta, Reference reference) {
+        item.changeReserved(delta);
+        movements.save(new StockMovement(item, null, type, BigDecimal.ZERO, delta, reference, null));
     }
 
     private InventoryItem lock(UUID variantId) {

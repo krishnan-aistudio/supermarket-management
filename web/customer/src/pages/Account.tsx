@@ -10,6 +10,7 @@ import { client, session, useUser } from '../lib/shop.ts';
 import { NewPassword } from './SignIn.tsx';
 
 const TABS = [
+  { to: '/account/orders', label: 'Orders' },
   { to: '/account', label: 'My details' },
   { to: '/account/addresses', label: 'Addresses' },
   { to: '/account/preferences', label: 'Food preferences' },
@@ -40,7 +41,7 @@ export function Account() {
       <div className="grid gap-8 md:grid-cols-[13rem_1fr] md:gap-12">
         <nav aria-label="Account" className="rail -mx-4 auto-cols-max gap-1 px-4 md:mx-0 md:grid-flow-row md:content-start md:px-0">
           {TABS.map((tab) => (
-            <NavLink key={tab.to} to={tab.to} end className="rounded-lg px-4 py-2.5 font-medium hover:bg-raised aria-[current]:bg-beet-soft aria-[current]:font-semibold aria-[current]:text-beet">
+            <NavLink key={tab.to} to={tab.to} end={tab.to === '/account'} className="rounded-lg px-4 py-2.5 font-medium hover:bg-raised aria-[current]:bg-beet-soft aria-[current]:font-semibold aria-[current]:text-beet">
               {tab.label}
             </NavLink>
           ))}

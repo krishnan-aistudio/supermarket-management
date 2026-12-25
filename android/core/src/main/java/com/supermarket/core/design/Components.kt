@@ -7,6 +7,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -33,6 +35,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -44,6 +47,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -160,6 +164,26 @@ fun CheckRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, modif
     ) {
         Checkbox(checked, null)
         Text(label, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/** One of a few things to choose from, with a second line that says more. */
+@Composable
+fun ChoiceRow(title: String, chosen: Boolean, onChoose: () -> Unit, modifier: Modifier = Modifier, note: String? = null, enabled: Boolean = true) {
+    val colors = MaterialTheme.colorScheme
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 56.dp).alpha(if (enabled) 1f else 0.5f).clip(MaterialTheme.shapes.medium)
+            .background(if (chosen) colors.primaryContainer else colors.background)
+            .border(2.dp, if (chosen) colors.primary else colors.outlineVariant, MaterialTheme.shapes.medium)
+            .selectable(chosen, enabled, Role.RadioButton, onClick = onChoose).padding(horizontal = 14.dp, vertical = 10.dp),
+        Arrangement.spacedBy(12.dp),
+        Alignment.CenterVertically,
+    ) {
+        RadioButton(chosen, null)
+        Column {
+            Text(title, style = MaterialTheme.typography.titleSmall)
+            if (note != null) Text(note, color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 

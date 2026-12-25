@@ -1,4 +1,4 @@
-import type { operations } from '@supermarket/shared';
+import type { CartView, OrderDetail, operations } from '@supermarket/shared';
 import { infiniteQueryOptions, keepPreviousData, queryOptions } from '@tanstack/react-query';
 import { client } from './shop.ts';
 
@@ -76,4 +76,43 @@ export const addressesQuery = (userId: string) =>
   queryOptions({
     queryKey: ['mine', userId, 'addresses'],
     queryFn: async ({ signal }) => (await client.GET('/api/v1/customers/me/addresses', { signal })).data!,
+  });
+
+export type DeliveryType = 'STANDARD' | 'EXPRESS';
+
+/** With an address, the total includes delivery there. */
+export const cartQuery = (userId: string | undefined, addressId?: string, deliveryType: DeliveryType = 'STANDARD') =>
+  queryOptions({
+    queryKey: ['mine', userId, 'cart', ...(addressId ? [addressId, deliveryType] : [])],
+    queryFn: async ({ signal }): Promise<CartView> =>
+      (await client.GET('/api/v1/cart', { signal, params: { query: { addressId, deliveryType } } })).data!,
+    enabled: !!userId,
+  });
+
+export const checkoutQuery = (userId: string, addressId: string | undefined) =>
+  queryOptions({
+    queryKey: ['mine', userId, 'checkout', addressId],
+    queryFn: async ({ signal }) =>
+      (await client.GET('/api/v1/checkout/options', { signal, params: { query: { addressId: addressId! } } })).data!,
+    enabled: !!addressId,
+    // Delivery times fill up.
+    refetchInterval: MINUTE,
+  });
+
+export const ordersQuery = (userId: string) =>
+  infiniteQueryOptions({
+    queryKey: ['mine', userId, 'orders'],
+    queryFn: async ({ signal, pageParam }) =>
+      (await client.GET('/api/v1/orders/my-orders', { signal, params: { query: { page: pageParam, size: 10 } } })).data!,
+    initialPageParam: 0,
+    getNextPageParam: (last) => (last.page + 1 < last.totalPages ? last.page + 1 : undefined),
+  });
+
+const FINAL: OrderDetail['status'][] = ['DELIVERED', 'RETURNED', 'CANCELLED'];
+
+export const orderQuery = (userId: string, id: string) =>
+  queryOptions({
+    queryKey: ['mine', userId, 'order', id],
+    queryFn: async ({ signal }) => (await client.GET('/api/v1/orders/{id}', { signal, params: { path: { id } } })).data!,
+    refetchInterval: ({ state }) => (!state.data || FINAL.includes(state.data.status) ? false : state.data.payBefore ? 5_000 : 30_000),
   });

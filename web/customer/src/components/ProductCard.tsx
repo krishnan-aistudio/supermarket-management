@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { foodLabel, rupees } from '../lib/format.ts';
 import type { FoodType } from '../lib/queries.ts';
+import { CartButton } from './CartButton.tsx';
 
 /** The square-and-dot mark that Indian food packs carry: green for vegetarian, brown for not. */
 export function FoodMark({ type, size = 14 }: { type: FoodType; size?: number }) {
@@ -63,6 +64,8 @@ export function ProductCard({ product }: { product: Product }) {
         {shown.name}{others > 0 && `, ${others} more ${others === 1 ? 'size' : 'sizes'}`}
       </p>
       <div className="mt-auto pt-1"><Price price={shown.sellingPrice} mrp={shown.mrp} /></div>
+      {/* Above the link that covers the card. */}
+      <div className="relative z-10 mt-2"><CartButton name={product.name} variant={shown} /></div>
     </article>
   );
 }

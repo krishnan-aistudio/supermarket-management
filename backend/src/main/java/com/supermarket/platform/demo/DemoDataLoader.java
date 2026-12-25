@@ -9,9 +9,15 @@ import com.supermarket.platform.catalogue.domain.Category;
 import com.supermarket.platform.catalogue.domain.ProductVariant;
 import com.supermarket.platform.catalogue.domain.ProductVariantRepository;
 import com.supermarket.platform.common.config.BusinessDay;
+import com.supermarket.platform.customer.application.CustomerService;
+import com.supermarket.platform.customer.domain.CustomerAddress;
+import com.supermarket.platform.delivery.application.ZoneService;
+import com.supermarket.platform.delivery.domain.DeliveryZone;
 import com.supermarket.platform.inventory.application.StockService;
 import com.supermarket.platform.inventory.application.StockService.Receipt;
 import com.supermarket.platform.inventory.domain.StockMovement;
+import com.supermarket.platform.marketing.application.CouponService;
+import com.supermarket.platform.marketing.domain.Coupon;
 import com.supermarket.platform.store.application.StoreService;
 import com.supermarket.platform.store.domain.Store;
 import com.supermarket.platform.user.application.AccountService;
@@ -23,7 +29,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.Instant;
+import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
@@ -31,6 +39,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVRecord;
 import org.slf4j.Logger;
@@ -56,6 +65,7 @@ class DemoDataLoader implements ApplicationRunner {
     private static final Logger log = LoggerFactory.getLogger(DemoDataLoader.class);
     /** Sign in with this number to see bought-before and recommended products. The code appears in the log. */
     private static final String DEMO_CUSTOMER = "+919876543210";
+    private static final String DEMO_COUPON = "NILA10";
 
     private final StoreService stores;
     private final CategoryService categories;
@@ -65,13 +75,16 @@ class DemoDataLoader implements ApplicationRunner {
     private final BannerService banners;
     private final StockService stock;
     private final AccountService accounts;
+    private final CustomerService addresses;
+    private final ZoneService zones;
+    private final CouponService coupons;
     private final BusinessDay businessDay;
     private final JdbcClient jdbc;
     private final Clock clock;
 
     DemoDataLoader(StoreService stores, CategoryService categories, ProductImportService importer, ProductService products,
                    ProductVariantRepository variants, BannerService banners, StockService stock, AccountService accounts,
-                   BusinessDay businessDay, JdbcClient jdbc, Clock clock) {
+                   CustomerService addresses, ZoneService zones, CouponService coupons, BusinessDay businessDay, JdbcClient jdbc, Clock clock) {
         this.stores = stores;
         this.categories = categories;
         this.importer = importer;
@@ -80,6 +93,9 @@ class DemoDataLoader implements ApplicationRunner {
         this.banners = banners;
         this.stock = stock;
         this.accounts = accounts;
+        this.addresses = addresses;
+        this.zones = zones;
+        this.coupons = coupons;
         this.businessDay = businessDay;
         this.jdbc = jdbc;
         this.clock = clock;
@@ -121,8 +137,8 @@ class DemoDataLoader implements ApplicationRunner {
         banner("Vegetables that still snap", "banner-fresh", "vegetables", 1);
         banner("Milk, eggs, bread. Sorted.", "banner-breakfast", "dairy-products", 2);
         banner("Mangoes from ₹179 a kilo", "banner-summer", "fruits", 3);
-        addPastOrders(new ArrayList<>(bySku.values()));
-        log.info("Demo shop is ready. Sign in as {} to see a customer with past orders", DEMO_CUSTOMER);
+        addPastOrders(addDelivery(), new ArrayList<>(bySku.values()));
+        log.info("Demo shop is ready. Sign in as {} to see a customer with past orders, and use coupon {}", DEMO_CUSTOMER, DEMO_COUPON);
     }
 
     private void addStock(ProductVariant variant, BigDecimal quantity) {
@@ -145,15 +161,30 @@ class DemoDataLoader implements ApplicationRunner {
                 image(picture));
     }
 
+    /** Delivers in the middle of Kochi, four times a day. */
+    private UUID addDelivery() {
+        UUID zone = zones.create(new DeliveryZone.Details("Kochi", null, new BigDecimal(199), new BigDecimal(30), new BigDecimal(499), true,
+                        new BigDecimal(60), true),
+                IntStream.rangeClosed(682001, 682040).mapToObj(String::valueOf).toList()).getId();
+        for (int hour : List.of(7, 10, 16, 19)) {
+            zones.addSlots(zone, List.of(DayOfWeek.values()), LocalTime.of(hour, 0), LocalTime.of(hour + 2, 0), 60, 20);
+        }
+        Instant now = clock.instant();
+        coupons.create(DEMO_COUPON, new Coupon.Details("10% off, up to ₹100, from ₹300", Coupon.DiscountType.PERCENTAGE, BigDecimal.TEN,
+                new BigDecimal(100), new BigDecimal(300), false, null, 100, now, now.plus(3650, ChronoUnit.DAYS), true));
+        return zone;
+    }
+
     /** Delivered orders from the past month, for the sections that depend on sales. A fixed seed gives the same shop each time. */
-    private void addPastOrders(List<ProductVariant> sizes) {
+    private void addPastOrders(UUID zone, List<ProductVariant> sizes) {
         sizes.sort(java.util.Comparator.comparing(v -> v.getDetails().sku()));
         var random = new Random(7);
         UUID store = stores.current().getId();
-        UUID zone = jdbc.sql("insert into delivery_zones (store_id, name) values (:store, 'Demo zone') returning id")
-                .param("store", store).query(UUID.class).single();
         List<UUID> customers = new ArrayList<>();
-        customers.add(accounts.createCustomer(DEMO_CUSTOMER, new RegistrationDetails("Asha Menon", null, null)).getId());
+        UUID asha = accounts.createCustomer(DEMO_CUSTOMER, new RegistrationDetails("Asha Menon", null, null)).getId();
+        addresses.addAddress(asha, new CustomerAddress.Details("Home", "Asha Menon", DEMO_CUSTOMER, "Flat 4B, Backwater Heights", "Marine Drive",
+                null, "Kochi", "Kerala", "682031", null, null, null), true);
+        customers.add(asha);
         for (int i = 1; i <= 5; i++) {
             customers.add(accounts.createCustomer("+91900000000" + i, new RegistrationDetails("Demo customer " + i, null, null)).getId());
         }

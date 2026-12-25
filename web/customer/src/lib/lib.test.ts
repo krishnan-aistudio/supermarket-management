@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { countFilters, filtersFrom } from './filters.ts';
-import { longDate, phoneNumber, rupees, unitPrice } from './format.ts';
+import { dayName, longDate, phoneNumber, rupees, timeRange, unitPrice } from './format.ts';
 
 describe('formatting', () => {
   it('writes money the Indian way, with paise only when there are any', () => {
@@ -10,6 +10,14 @@ describe('formatting', () => {
 
   it('keeps a plain date on its own day', () => {
     expect(longDate('2026-12-30')).toBe('30 December 2026');
+  });
+
+  it('names delivery days and times', () => {
+    const now = new Date(2026, 11, 31, 23, 30);
+    expect(dayName('2026-12-31', now)).toBe('Today');
+    expect(dayName('2027-01-01', now)).toBe('Tomorrow');
+    expect(dayName('2027-01-02', now)).toBe('Sat, 2 Jan');
+    expect(timeRange({ startsAt: '11:00:00', endsAt: '12:30:00' })).toBe('11 am to 12:30 pm');
   });
 
   it('spaces Indian mobile numbers', () => {

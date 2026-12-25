@@ -45,11 +45,11 @@ abstract class CatalogueFixture extends IntegrationTest {
         return new HashMap<>(Map.of("name", name, "categoryId", categoryId(category), "gstRate", 5));
     }
 
-    /** A product on sale, with one size for each price. MRP is 100. */
+    /** A product on sale, with one size for each price. MRP is 100, or the price if that is more. */
     protected Made onSale(Map<String, Object> product, double... prices) {
         List<Map<String, Object>> sizes = new ArrayList<>();
         for (double price : prices) {
-            sizes.add(size("Size " + (sizes.size() + 1), "SKU-" + tag(), 100, price));
+            sizes.add(size("Size " + (sizes.size() + 1), "SKU-" + tag(), Math.max(100, price), price));
         }
         Reply created = post("/admin/products", admin, Map.of("product", product, "variants", sizes));
         if (created.status() != 201) {

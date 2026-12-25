@@ -55,15 +55,29 @@ public class StockMovement {
     }
 
     /** Call after {@code item} has changed, so that the line records the new balance. */
-    public StockMovement(InventoryItem item, StockBatch batch, Type type, BigDecimal onHandDelta, Reference reference, String reason) {
+    public StockMovement(InventoryItem item, StockBatch batch, Type type, BigDecimal onHandDelta, BigDecimal reservedDelta,
+                         Reference reference, String reason) {
         this.inventoryId = item.getId();
         this.batchId = batch == null ? null : batch.getId();
         this.transactionType = type;
         this.onHandDelta = onHandDelta;
+        this.reservedDelta = reservedDelta;
         this.onHandAfter = item.getOnHandQuantity();
         this.reservedAfter = item.getReservedQuantity();
         this.referenceType = reference == null ? null : reference.type();
         this.referenceId = reference == null ? null : reference.id();
         this.reason = reason;
+    }
+
+    public UUID getInventoryId() {
+        return inventoryId;
+    }
+
+    public UUID getBatchId() {
+        return batchId;
+    }
+
+    public BigDecimal getOnHandDelta() {
+        return onHandDelta;
     }
 }
