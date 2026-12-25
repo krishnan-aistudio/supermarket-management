@@ -54,6 +54,12 @@ class SecurityConfig {
         "/api/v1/auth/refresh", "/api/v1/auth/password/forgot", "/api/v1/auth/password/reset"
     };
 
+    /** Browsing the shop needs no account. */
+    private static final String[] PUBLIC_SHOP = {
+        "/api/v1/home", "/api/v1/store", "/api/v1/categories", "/api/v1/brands", "/api/v1/products", "/api/v1/products/**",
+        "/media/**"
+    };
+
     @Bean
     SecurityFilterChain api(HttpSecurity http, ProblemAuthenticationEntryPoint entryPoint) throws Exception {
         return http
@@ -62,6 +68,7 @@ class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(requests -> requests
                         .requestMatchers(HttpMethod.POST, PUBLIC_AUTH).permitAll()
+                        .requestMatchers(HttpMethod.GET, PUBLIC_SHOP).permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         // Served on the management port only, which must not be exposed to the internet.
                         .requestMatchers(EndpointRequest.toAnyEndpoint()).permitAll()

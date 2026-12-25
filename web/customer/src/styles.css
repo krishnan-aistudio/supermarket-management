@@ -1,0 +1,106 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anek-latin/standard.css';
+
+/* Beetroot for actions, marigold for offers, leaf for "in stock". Each colour has one job. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#ffffff, #170d13);
+  --raised: light-dark(#f6f2f5, #241720);
+  --line: light-dark(#e6dde3, #3b2934);
+  --ink: light-dark(#2a1220, #f7eef3);
+  --quiet: light-dark(#6d5a66, #b9a5b0);
+  --beet: light-dark(#7a1f4b, #f191bd);
+  --beet-fill: light-dark(#7a1f4b, #a52f68);
+  --beet-fill-hover: light-dark(#621639, #b93a78);
+  --beet-soft: light-dark(#f9e9f1, #3c1a2b);
+  --marigold: #ffb627;
+  --on-marigold: #3b1027;
+  --leaf: light-dark(#1a7049, #6fd1a1);
+  --alert: light-dark(#b3261e, #ff9c92);
+  --alert-soft: light-dark(#fdeceb, #43191a);
+}
+
+@theme inline {
+  --font-sans: 'Anek Latin Variable', system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-quiet: var(--quiet);
+  --color-beet: var(--beet);
+  --color-beet-fill: var(--beet-fill);
+  --color-beet-fill-hover: var(--beet-fill-hover);
+  --color-beet-soft: var(--beet-soft);
+  --color-marigold: var(--marigold);
+  --color-on-marigold: var(--on-marigold);
+  --color-leaf: var(--leaf);
+  --color-alert: var(--alert);
+  --color-alert-soft: var(--alert-soft);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scrollbar-gutter: stable;
+  }
+  body {
+    @apply bg-page font-sans text-base leading-normal text-ink antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-stretch: 90%;
+    text-wrap: balance;
+    letter-spacing: -0.01em;
+  }
+  button:not(:disabled),
+  summary,
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2.5px solid var(--beet);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--marigold);
+    color: var(--on-marigold);
+  }
+}
+
+@utility shell {
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @variant md {
+    padding-inline: 2rem;
+  }
+}
+
+/* A row that scrolls sideways and lines up with the page on both ends. */
+@utility rail {
+  display: grid;
+  grid-auto-flow: column;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  & > * {
+    scroll-snap-align: start;
+  }
+}
+
+@utility skeleton {
+  background: var(--raised);
+  border-radius: 0.5rem;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: breathe 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    opacity: 0.45;
+  }
+}

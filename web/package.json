@@ -1,0 +1,19 @@
+{
+  "name": "supermarket-web",
+  "private": true,
+  "type": "module",
+  "workspaces": ["shared", "customer"],
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "dev": "npm run dev -w customer",
+    "build": "npm run build -w customer",
+    "lint": "oxlint --deny-warnings",
+    "test": "npm run test -w shared && npm run test -w customer",
+    "generate": "openapi-typescript ../docs/openapi.json -o shared/src/schema.d.ts --alphabetize --root-types --root-types-no-schema-prefix"
+  },
+  "devDependencies": {
+    "openapi-typescript": "7.13.0",
+    "oxlint": "1.99.0",
+    "typescript": "5.9.3"
+  }
+}

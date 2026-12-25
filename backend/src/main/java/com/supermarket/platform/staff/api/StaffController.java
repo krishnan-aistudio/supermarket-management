@@ -16,6 +16,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -51,8 +52,8 @@ class StaffController {
     record RolesRequest(@NotEmpty @Size(max = 10) Set<@NotBlank String> roles) {
     }
 
-    record StaffResponse(UUID id, String phone, String fullName, String email, User.Status status, Set<String> roles,
-                         boolean passwordSet, Instant lastLoginAt, Instant createdAt) {
+    record StaffResponse(UUID id, String phone, @Nullable String fullName, @Nullable String email, User.Status status, Set<String> roles,
+                         boolean passwordSet, @Nullable Instant lastLoginAt, Instant createdAt) {
         static StaffResponse of(User user) {
             return new StaffResponse(user.getId(), user.getPhone(), user.getFullName(), user.getEmail(), user.getStatus(),
                     user.roleCodes(), user.getPasswordHash() != null, user.getLastLoginAt(), user.getCreatedAt());

@@ -7,6 +7,10 @@ app:
       # Tests share one address, and several ask for codes back to back.
       resend-after: 1ms
       max-per-ip-per-hour: 100000
+  storefront:
+    home-cache: 0s
+  media:
+    directory: ./target/test-media
   sms:
     provider: test
 management:

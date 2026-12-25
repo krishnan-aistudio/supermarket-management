@@ -1,0 +1,9 @@
+{
+  "name": "@supermarket/shared",
+  "private": true,
+  "type": "module",
+  "exports": "./src/index.ts",
+  "scripts": { "test": "tsc --noEmit && vitest run" },
+  "dependencies": { "openapi-fetch": "0.17.0" },
+  "devDependencies": { "vitest": "5.1.2" }
+}

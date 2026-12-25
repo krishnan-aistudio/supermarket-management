@@ -7,6 +7,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
+import org.jspecify.annotations.Nullable;
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -24,8 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
 @PreAuthorize("hasAuthority('audit:view')")
 class AuditLogController {
 
-    record AuditLogResponse(long id, Instant occurredAt, UUID actorUserId, String action, AuditLog.Outcome outcome,
-                            String entityType, String entityId, String ipAddress, String requestId,
+    record AuditLogResponse(long id, Instant occurredAt, @Nullable UUID actorUserId, String action, AuditLog.Outcome outcome,
+                            @Nullable String entityType, @Nullable String entityId, @Nullable String ipAddress, @Nullable String requestId,
                             Map<String, Object> details) {
         static AuditLogResponse of(AuditLog log) {
             return new AuditLogResponse(log.getId(), log.getOccurredAt(), log.getActorUserId(), log.getAction(),
