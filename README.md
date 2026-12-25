@@ -14,9 +14,12 @@ the admin website in Phase 5. Delivery partners and live tracking are Phase 4.
 You need Docker.
 
 1. Copy `.env.example` to `.env`. Fill in the three secrets, and set `FIRST_ADMIN_PHONE` to a mobile number.
-2. Run `docker compose up`. It downloads the backend and website that GitHub built from `main`. To get newer ones later, run
-   `docker compose pull` first. To run your own changes, add `--build`.
-3. Open the shop at http://localhost:3000, and the API docs at http://localhost:8080/swagger-ui.html
+2. To use what GitHub has built, download the two image files from the
+   [latest build page](https://github.com/krishnan-aistudio/supermarket-management/releases/tag/latest-build), and run
+   `docker load -i supermarket-backend-image.tar.gz` and `docker load -i supermarket-website-image.tar.gz`.
+   Repeat this for a newer build.
+3. Run `docker compose up`. Without those images it builds them from your copy of the code, and `--build` always does.
+4. Open the shop at http://localhost:3000, and the API docs at http://localhost:8080/swagger-ui.html
 
 With `DEMO_DATA=true`, an empty database is filled with 61 sample products, stock, banners and a customer with past
 orders. Sign in as that customer with the mobile number 9876543210. The sample shop delivers to PIN codes 682001 to 682040,
@@ -47,6 +50,7 @@ GitHub builds and tests every change. The newest files from `main` are on the
 | `supermarket-customer.apk` | The Android app, for testing |
 | `supermarket-website.zip` | The website, ready for a web server |
 | `supermarket-backend.jar` | The backend, for Java 21 |
+| `supermarket-backend-image.tar.gz`, `supermarket-website-image.tar.gz` | Both as Docker images, see [Run it](#run-it) |
 
 ### Try the app on a phone with a Windows computer
 

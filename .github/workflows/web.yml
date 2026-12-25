@@ -30,12 +30,17 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
-      - run: docker build -t supermarket-web -f customer/Dockerfile .
+      # Kept as a file, so that nobody has to build it again to run it.
+      - run: |
+          docker build -t localhost/supermarket-web -f customer/Dockerfile .
+          docker save localhost/supermarket-web | gzip > supermarket-website-image.tar.gz
       - run: cd customer/dist && zip -qr ../../supermarket-website.zip .
       - uses: actions/upload-artifact@v7
         with:
           name: website
-          path: web/supermarket-website.zip
+          path: |
+            web/supermarket-website.zip
+            web/supermarket-website-image.tar.gz
           if-no-files-found: error
 
   publish:
@@ -46,22 +51,3 @@ jobs:
     uses: ./.github/workflows/publish.yml
     with:
       artifact: website
-
-  image:
-    if: github.event_name == 'push'
-    needs: verify
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    permissions:
-      contents: read
-      packages: write
-    env:
-      IMAGE: ghcr.io/${{ github.repository_owner }}/supermarket-web
-    steps:
-      - uses: actions/checkout@v7
-      - run: echo "${{ github.token }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
-      # The label ties the image to this repository.
-      - run: |
-          docker build -t "$IMAGE:latest" -t "$IMAGE:$GITHUB_SHA" \
-            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" -f web/customer/Dockerfile web
-          docker push --all-tags "$IMAGE"

@@ -41,12 +41,14 @@ describe('home', () => {
 describe('product list', () => {
   it('sends the chosen filters to the server and keeps them in the address', async () => {
     const server = serve({ 'GET /api/v1/products': page([card('Butter')]) });
+    // The search box asks for suggestions at the same address, at a moment of its own, so the last request can be either.
+    const asked = () => server.named('GET /api/v1/products').map((r) => r.url.searchParams);
     const at = open('/products?q=butter');
     await screen.findByRole('link', { name: 'Butter' });
     await userEvent.click(screen.getByRole('checkbox', { name: 'On offer' }));
-    await waitFor(() => expect(server.named('GET /api/v1/products').at(-1)!.url.searchParams.get('onOffer')).toBe('true'));
+    await waitFor(() => expect(asked().some((p) => p.get('onOffer') === 'true')).toBe(true));
     await userEvent.selectOptions(screen.getByRole('combobox', { name: /sort/i }), 'PRICE_LOW');
-    await waitFor(() => expect(server.named('GET /api/v1/products').at(-1)!.url.searchParams.get('sort')).toBe('PRICE_LOW'));
+    await waitFor(() => expect(asked().some((p) => p.get('onOffer') === 'true' && p.get('sort') === 'PRICE_LOW')).toBe(true));
     expect(at.path()).toBe('/products?q=butter&offer=1&sort=PRICE_LOW');
   });
 

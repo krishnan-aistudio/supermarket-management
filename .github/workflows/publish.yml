@@ -1,4 +1,4 @@
-# Puts a file that has passed its checks on the "latest-build" page under Releases, in place of the one before.
+# Puts files that have passed their checks on the "latest-build" page under Releases, in place of the ones before.
 name: Publish
 
 on:
@@ -29,4 +29,5 @@ jobs:
           gh release view latest-build || gh release create latest-build --prerelease --target "$GITHUB_SHA" \
             --title "Latest build" --notes "Built by GitHub from the main branch. Each file is replaced when its part of the code changes. The README says how to use them." \
             || (sleep 5 && gh release view latest-build)
-      - run: gh release upload latest-build files/* --clobber
+      # Files that came from different folders keep those folders.
+      - run: find files -type f -print0 | xargs -0 gh release upload latest-build --clobber
