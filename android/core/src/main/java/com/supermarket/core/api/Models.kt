@@ -80,6 +80,7 @@ data class Variant(
     val maxPerOrder: Double? = null,
     val barcode: String? = null,
     val earliestExpiry: String? = null,
+    val soldByWeight: Boolean = false,
 )
 
 @Serializable
@@ -167,3 +168,189 @@ data class AddressRequest(
     val deliveryInstructions: String? = null,
     val makeDefault: Boolean = false,
 )
+
+@Serializable
+enum class LineProblem { UNAVAILABLE, OUT_OF_STOCK, NOT_ENOUGH_STOCK, OVER_LIMIT }
+
+/** A line with a problem is not in the totals, and blocks checkout. */
+@Serializable
+data class CartLine(
+    val variantId: String,
+    val slug: String,
+    val name: String,
+    val variantName: String,
+    val image: Image? = null,
+    val soldByWeight: Boolean = false,
+    val quantity: Double,
+    val availableStock: Double,
+    val maxPerOrder: Double? = null,
+    val unitPrice: Double,
+    val lineTotal: Double,
+    val problem: LineProblem? = null,
+)
+
+@Serializable data class CartCoupon(val code: String, val description: String? = null, val discount: Double, val problem: String? = null)
+
+@Serializable data class CartDelivery(val fee: Double, val minOrderValue: Double, val shortOfMinimum: Double, val shortOfFree: Double? = null)
+
+/** [delivery] is there once an address is given that the store delivers to. */
+@Serializable
+data class Cart(
+    val items: List<CartLine>,
+    val mrpTotal: Double,
+    val itemsTotal: Double,
+    val coupon: CartCoupon? = null,
+    val discount: Double,
+    val delivery: CartDelivery? = null,
+    val taxTotal: Double,
+    val total: Double,
+    val canCheckout: Boolean,
+)
+
+@Serializable data class QuantityRequest(val quantity: Double)
+@Serializable data class CouponRequest(val code: String)
+
+@Serializable data class DeliverySlot(val id: String, val startsAt: String, val endsAt: String, val full: Boolean)
+@Serializable data class DeliveryDay(val date: String, val slots: List<DeliverySlot>)
+
+@Serializable
+data class CheckoutOptions(
+    val delivers: Boolean,
+    val standardFee: Double? = null,
+    val freeDeliveryThreshold: Double? = null,
+    val expressFee: Double? = null,
+    val slots: List<DeliveryDay> = emptyList(),
+    val onlinePayment: Boolean,
+)
+
+@Serializable
+enum class DeliveryType { STANDARD, EXPRESS }
+
+@Serializable
+enum class PaymentMethod { COD, CASH, UPI, CARD }
+
+@Serializable
+enum class PaymentStatus { PENDING, PAID, FAILED, PARTIALLY_REFUNDED, REFUNDED }
+
+@Serializable
+enum class OrderStatus {
+    ORDER_PLACED, ORDER_CONFIRMED, PICKING_IN_PROGRESS, PACKED, READY_FOR_DISPATCH, DELIVERY_ASSIGNED, PICKED_UP,
+    OUT_FOR_DELIVERY, ARRIVING_SOON, DELIVERED, DELIVERY_FAILED, RETURNED, CANCELLED;
+
+    val isFinal: Boolean get() = this == DELIVERED || this == RETURNED || this == CANCELLED
+}
+
+@Serializable
+data class PlaceOrderRequest(
+    val addressId: String,
+    val deliveryType: DeliveryType,
+    val slotId: String? = null,
+    val deliveryDate: String? = null,
+    val paymentMethod: PaymentMethod,
+    val expectedTotal: Double,
+)
+
+@Serializable data class ItemPreview(val name: String, val image: Image? = null)
+
+@Serializable
+data class OrderSummary(
+    val id: String,
+    val orderNumber: String,
+    val placedAt: String,
+    val status: OrderStatus,
+    val awaitingPayment: Boolean,
+    val total: Double,
+    val itemCount: Int,
+    val preview: List<ItemPreview>,
+)
+
+@Serializable
+data class OrderLine(
+    val id: String,
+    val slug: String? = null,
+    val name: String,
+    val variantName: String,
+    val image: Image? = null,
+    val quantity: Double,
+    val pickedQuantity: Double? = null,
+    val unitPrice: Double,
+    val discount: Double,
+    val lineTotal: Double,
+) {
+    val received: Double get() = pickedQuantity ?: quantity
+}
+
+@Serializable
+data class OrderAddress(
+    val recipientName: String,
+    val line1: String,
+    val line2: String? = null,
+    val landmark: String? = null,
+    val city: String,
+    val state: String,
+    val pincode: String,
+)
+
+@Serializable data class DeliveryTime(val type: DeliveryType, val date: String? = null, val startsAt: String? = null, val endsAt: String? = null)
+@Serializable data class TimelineEntry(val status: OrderStatus, val at: String)
+
+@Serializable
+enum class RefundStatus { REQUESTED, PROCESSING, COMPLETED, FAILED, REJECTED }
+
+@Serializable data class Refund(val id: String, val amount: Double, val reason: String, val status: RefundStatus)
+
+@Serializable
+enum class IssueType { MISSING, DAMAGED, EXPIRED, WRONG_ITEM }
+
+@Serializable
+enum class IssueStatus { OPEN, APPROVED, REJECTED }
+
+@Serializable
+data class Issue(val id: String, val itemName: String, val type: IssueType, val quantity: Double, val status: IssueStatus, val resolution: String? = null)
+
+@Serializable
+data class Order(
+    val id: String,
+    val orderNumber: String,
+    val placedAt: String,
+    val status: OrderStatus,
+    val paymentMethod: PaymentMethod,
+    val paymentStatus: PaymentStatus,
+    /** Only while a payment is awaited. */
+    val payBefore: String? = null,
+    val delivery: DeliveryTime,
+    val address: OrderAddress,
+    val items: List<OrderLine>,
+    val itemsTotal: Double,
+    val discount: Double,
+    val couponCode: String? = null,
+    val deliveryFee: Double,
+    val taxTotal: Double,
+    val total: Double,
+    val timeline: List<TimelineEntry>,
+    val refunds: List<Refund> = emptyList(),
+    val issues: List<Issue> = emptyList(),
+    val invoiceNumber: String? = null,
+    val cancellationReason: String? = null,
+    val canCancel: Boolean,
+    val canReportIssue: Boolean,
+)
+
+/** What the payment page needs. [amount] is in paise. */
+@Serializable
+data class PaymentSession(
+    val provider: String,
+    val key: String,
+    val providerOrderId: String,
+    val amount: Long,
+    val currency: String,
+    val method: PaymentMethod,
+)
+
+/** What the payment page gives back once the customer has paid. */
+@Serializable data class PaymentProof(val paymentId: String, val signature: String)
+@Serializable data class SimulatedPayment(val succeed: Boolean)
+@Serializable data class CancelRequest(val reason: String)
+@Serializable data class ReorderResult(val unavailable: List<String>)
+@Serializable data class ProblemReport(val itemId: String, val type: IssueType, val quantity: Double, val description: String? = null)
+@Serializable data class ReportRequest(val problems: List<ProblemReport>)

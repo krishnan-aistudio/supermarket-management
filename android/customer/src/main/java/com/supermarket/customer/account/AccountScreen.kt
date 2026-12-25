@@ -29,7 +29,7 @@ import com.supermarket.customer.common.phoneNumber
 import com.supermarket.customer.common.shopViewModel
 
 @Composable
-fun AccountScreen(onSignIn: () -> Unit, onDetails: () -> Unit, onAddresses: () -> Unit, onPreferences: () -> Unit) {
+fun AccountScreen(onSignIn: () -> Unit, onOrders: () -> Unit, onDetails: () -> Unit, onAddresses: () -> Unit, onPreferences: () -> Unit) {
     val model = shopViewModel { AccountViewModel(it) }
     val user by model.user.collectAsStateWithLifecycle()
     val signingOut by model.signingOut.state.collectAsStateWithLifecycle()
@@ -48,6 +48,7 @@ fun AccountScreen(onSignIn: () -> Unit, onDetails: () -> Unit, onAddresses: () -
             )
             Text(phoneNumber(current.phone), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        MenuRow(R.drawable.ic_package, "Orders", "Follow, repeat or cancel them", onOrders)
         MenuRow(R.drawable.ic_user, "My details", "Name, email and password", onDetails)
         MenuRow(R.drawable.ic_map_pin, "Addresses", "Where your orders go", onAddresses)
         MenuRow(R.drawable.ic_sliders_horizontal, "Food preferences", "Diet, allergies and substitutes", onPreferences)

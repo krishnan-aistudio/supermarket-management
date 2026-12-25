@@ -1,11 +1,16 @@
 package com.supermarket.core.api
 
+import okhttp3.MultipartBody
+import okhttp3.ResponseBody
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Header
+import retrofit2.http.Multipart
 import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -54,4 +59,24 @@ interface ShopApi {
     @PUT("api/v1/customers/me/addresses/{id}") suspend fun changeAddress(@Path("id") id: String, @Body body: AddressRequest): Address
     @POST("api/v1/customers/me/addresses/{id}/default") suspend fun makeDefault(@Path("id") id: String): Address
     @DELETE("api/v1/customers/me/addresses/{id}") suspend fun deleteAddress(@Path("id") id: String)
+
+    @GET("api/v1/cart") suspend fun cart(@Query("addressId") addressId: String? = null, @Query("deliveryType") type: DeliveryType? = null): Cart
+    @PUT("api/v1/cart/items/{variantId}") suspend fun setQuantity(@Path("variantId") variantId: String, @Body body: QuantityRequest): Cart
+    @POST("api/v1/cart/coupon") suspend fun applyCoupon(@Body body: CouponRequest): Cart
+    @DELETE("api/v1/cart/coupon") suspend fun removeCoupon(): Cart
+    @GET("api/v1/checkout/options") suspend fun checkoutOptions(@Query("addressId") addressId: String): CheckoutOptions
+
+    /** The same [key] never makes a second order, so sending it again after a failure is safe. */
+    @POST("api/v1/orders") suspend fun placeOrder(@Header("Idempotency-Key") key: String, @Body body: PlaceOrderRequest): Order
+    @GET("api/v1/orders/my-orders") suspend fun orders(@Query("page") page: Int, @Query("size") size: Int = 20): Page<OrderSummary>
+    @GET("api/v1/orders/{id}") suspend fun order(@Path("id") id: String): Order
+    @POST("api/v1/orders/{id}/payment") suspend fun openPayment(@Path("id") id: String): PaymentSession
+    @POST("api/v1/orders/{id}/payment/confirm") suspend fun confirmPayment(@Path("id") id: String, @Body body: PaymentProof): Order
+    @POST("api/v1/payments/simulator/{payment}") suspend fun simulatePayment(@Path("payment") providerOrderId: String, @Body body: SimulatedPayment): PaymentProof
+    @POST("api/v1/orders/{id}/cancel") suspend fun cancelOrder(@Path("id") id: String, @Body body: CancelRequest): Order
+    @POST("api/v1/orders/{id}/reorder") suspend fun reorder(@Path("id") id: String): ReorderResult
+    @GET("api/v1/orders/{id}/invoice") suspend fun invoice(@Path("id") id: String): ResponseBody
+    @Multipart
+    @POST("api/v1/orders/{id}/issues")
+    suspend fun reportProblem(@Path("id") id: String, @Part("report") report: ReportRequest, @Part photo: MultipartBody.Part?): Order
 }

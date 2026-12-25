@@ -52,6 +52,7 @@ import com.supermarket.core.design.BackBar
 import com.supermarket.core.design.Notice
 import com.supermarket.core.design.Skeleton
 import com.supermarket.core.design.shopColors
+import com.supermarket.customer.cart.CartButton
 import com.supermarket.customer.common.FoodMark
 import com.supermarket.customer.common.Load
 import com.supermarket.customer.common.OfferTag
@@ -154,6 +155,7 @@ private fun Details(product: Product, state: ProductState, onChoose: (Variant) -
                 )
                 Stock(variant)
                 if (product.variants.size > 1) Sizes(product.variants, variant, onChoose)
+                CartButton(product.name, variant, Modifier.padding(top = 20.dp).widthIn(max = 420.dp), large = true)
                 product.description?.let { Text(it, Modifier.padding(top = 22.dp), style = MaterialTheme.typography.bodyLarge) }
                 Facts(product, variant)
             }

@@ -54,6 +54,7 @@ import com.supermarket.core.design.PlainButton
 import com.supermarket.core.design.ShopIcon
 import com.supermarket.core.design.Skeleton
 import com.supermarket.core.design.shopColors
+import com.supermarket.customer.cart.CartButton
 
 private val Grey = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 
@@ -155,7 +156,8 @@ fun ProductTile(product: ProductCard, onOpen: (String) -> Unit, modifier: Modifi
         val others = product.variants.size - 1
         val sizes = if (others == 0) shown.name else "${shown.name}, $others more ${if (others == 1) "size" else "sizes"}"
         Text(sizes, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
-        Box(Modifier.padding(top = 2.dp, bottom = 4.dp)) { Price(shown.sellingPrice, shown.mrp) }
+        Box(Modifier.padding(top = 2.dp, bottom = 6.dp)) { Price(shown.sellingPrice, shown.mrp) }
+        CartButton(product.name, shown)
     }
 }
 
