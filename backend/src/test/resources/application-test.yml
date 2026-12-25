@@ -1,0 +1,14 @@
+app:
+  auth:
+    jwt:
+      secret: test-only-jwt-secret-0123456789-abcdef
+    otp:
+      secret: test-only-otp-secret-0123456789-abcdef
+      # Tests share one address, and several ask for codes back to back.
+      resend-after: 1ms
+      max-per-ip-per-hour: 100000
+  sms:
+    provider: test
+management:
+  server:
+    port: 0

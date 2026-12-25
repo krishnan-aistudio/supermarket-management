@@ -1,0 +1,11 @@
+# One JSON object per log line, ready for CloudWatch, Azure Monitor or an ELK stack.
+logging:
+  structured:
+    format:
+      console: ecs
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:false}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:false}
